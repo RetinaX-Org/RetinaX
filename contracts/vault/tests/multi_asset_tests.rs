@@ -89,6 +89,7 @@ impl<'a> Setup<'a> {
             &86_400,
             &String::from_str(&self.env, "ipfs://vault"),
             &BytesN::from_array(&self.env, &[9u8; 32]),
+            &None,
         );
         owner
     }

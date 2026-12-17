@@ -31,7 +31,7 @@ Update this rotation schedule before the start of each quarter.
 
 ## SystemAdmin Addresses
 
-These are the on-chain addresses authorized to execute emergency contract actions (pause, revoke, upgrade). See the [Incident Response Plan](incident-response-plan.md) for when and how to use them.
+These are the on-chain addresses authorized to execute emergency contract actions (pause, revoke, upgrade). See the [Incident Response Plan](runbook/incident-response.md) for when and how to use them.
 
 | Label | Stellar Address | Custodian | Notes |
 | ----- | --------------- | --------- | ----- |
@@ -39,7 +39,7 @@ These are the on-chain addresses authorized to execute emergency contract action
 | Backup Admin  | G...  | @maintainer-2 | Cold storage; use only if primary is compromised |
 | Emergency Multi-sig | G... | Requires 2-of-3 | For critical upgrades and key rotations |
 
-> **Key Rotation**: If any SystemAdmin key is suspected compromised, follow the containment steps in the [Incident Response Plan § Phase 2](incident-response-plan.md#phase-2--containment).
+> **Key Rotation**: If any SystemAdmin key is suspected compromised, follow the containment steps in the [Incident Response Plan § Phase 2](runbook/incident-response.md#phase-2--containment).
 
 ---
 
@@ -79,7 +79,7 @@ Follow this order when escalating a confirmed incident:
 
 ## How to Update This Document
 
-1. Open a PR against `master` modifying this file.
+1. Open a PR against `main` modifying this file.
 2. Have at least one other core maintainer review and approve.
 3. After merging, notify the team in the `#incident-response` channel.
 4. **Do not** include raw private keys, seed phrases, or passwords in this file.
@@ -88,7 +88,7 @@ Follow this order when escalating a confirmed incident:
 
 ## Related Documents
 
-- [Incident Response Plan](incident-response-plan.md) — Step-by-step runbook for handling security incidents.
+- [Incident Response Plan](runbook/incident-response.md) — Step-by-step runbook for handling security incidents.
 - [Emergency Access Protocol](emergency-protocol.md) — On-chain emergency access mechanism and `EmergencyAccess` types.
 - [Security Scanning](security/overview.md) — CI-based security scanning and vulnerability management.
-- [Contract Upgrade Procedures](upgrade_procedures.md) — How to deploy patched contracts.
+- [Contract Upgrade Procedures](runbook/upgrades.md) — How to deploy patched contracts.

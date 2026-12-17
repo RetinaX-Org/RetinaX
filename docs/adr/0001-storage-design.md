@@ -79,4 +79,4 @@ The platform includes multiple Soroban contracts (vision records, staking, cross
 - Retention and archival strategies are further explored in:
   - `contracts/compliance/src/retention.rs`
   - `docs/data-portability.md`
-  - `docs/monitoring.md`
+  - `docs/runbook/monitoring.md`

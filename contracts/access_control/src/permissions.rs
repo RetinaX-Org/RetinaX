@@ -32,7 +32,7 @@ fn clear_permission_cache(env: &Env, user: &Address) {
     {
         env.storage()
             .temporary()
-            .remove(&(PERM_CACHE, user.clone(), permission.clone()));
+            .remove(&(PERM_CACHE, user.clone(), *permission));
     }
 }
 
@@ -208,7 +208,7 @@ pub fn get_role(env: &Env, user: &Address) -> Role {
 ///
 /// Returns `true` if authorized, `false` otherwise.
 pub fn has_permission(env: &Env, user: &Address, permission: &Permission) -> bool {
-    let cache_key = (PERM_CACHE, user.clone(), permission.clone());
+    let cache_key = (PERM_CACHE, user.clone(), *permission);
     if let Some(cached) = env.storage().temporary().get::<_, bool>(&cache_key) {
         return cached;
     }

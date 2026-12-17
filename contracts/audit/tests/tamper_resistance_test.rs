@@ -162,12 +162,13 @@ fn merkle_root_changes_with_any_single_field_difference() {
     ];
 
     let mut base = MerkleLog::new(seg("base"));
-    base.append(1000, "actor", "action", "target", "ok");
+    base.append(1000, "actor", "action", "target", "ok")
+        .unwrap();
     let base_root = base.current_root();
 
     for (actor, action, target, result, _) in &fields {
         let mut alt = MerkleLog::new(seg("base"));
-        alt.append(1000, *actor, *action, *target, *result);
+        alt.append(1000, *actor, *action, *target, *result).unwrap();
         assert_ne!(
             alt.current_root(),
             base_root,

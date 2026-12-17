@@ -237,7 +237,7 @@ RetinaX/
 ├── fuzz/                       # Fuzzing targets
 ├── scripts/                    # Deployment, release & monitoring scripts
 │   └── monitor/                # Prometheus/Grafana stack and health check
-├── website/                    # Project website (GitHub Pages)
+├── website/                    # Project website (deployed via Vercel)
 ├── docs/                       # Documentation landing page, architecture, API, onboarding, runbooks, compliance
 │   └── README.md               # Documentation index grouped by audience
 │
@@ -346,7 +346,6 @@ make deploy-mainnet
 | `zk-verifier-ci.yml` | Push/PR touching `zk_verifier` | ZK Verifier contract build, lint & tests |
 | `frontend-lint.yml` | Push/PR touching `website/` | ESLint/Prettier checks for the website |
 | `markdown-links.yml` | Push/PR touching `**/*.md` | Lychee link check for docs and README |
-| `pages.yml` | Push to `main` | Deploy the website to GitHub Pages |
 
 ### Deployment Scripts
 

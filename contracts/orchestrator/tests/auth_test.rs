@@ -48,12 +48,7 @@ fn start_transaction_refuses_before_initialize() {
     let (env, client) = fresh_uninitialized();
     let initiator = Address::generate(&env);
 
-    let result = client.try_start_transaction(
-        &initiator,
-        &vec![&env],
-        &None,
-        &vec![&env],
-    );
+    let result = client.try_start_transaction(&initiator, &vec![&env], &None, &vec![&env]);
 
     assert_eq!(result, Err(Ok(TransactionError::Unauthorized)));
 }
@@ -76,11 +71,8 @@ fn rollback_transaction_refuses_before_initialize() {
 fn rollback_transaction_refuses_non_admin() {
     let (env, client, _admin, non_admin) = setup_initialized();
 
-    let result = client.try_rollback_transaction(
-        &non_admin,
-        &0u64,
-        &String::from_str(&env, "no-reason"),
-    );
+    let result =
+        client.try_rollback_transaction(&non_admin, &0u64, &String::from_str(&env, "no-reason"));
 
     assert_eq!(result, Err(Ok(TransactionError::Unauthorized)));
 }

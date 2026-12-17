@@ -15,7 +15,9 @@
 use audit::contract::{AuditContract, AuditContractClient};
 use audit::merkle_log::MerkleLog;
 use audit::types::{AuditError, LogSegmentId, RetentionPolicy};
-use soroban_sdk::{testutils::Address as _, testutils::Ledger as _, Address, Env, Symbol};
+use soroban_sdk::{
+    symbol_short, testutils::Address as _, testutils::Ledger as _, Address, Env, Symbol,
+};
 
 // ── HIPAA retention constant ─────────────────────────────────────────────────
 
@@ -39,7 +41,7 @@ fn contract_setup() -> (Env, AuditContractClient<'static>, Symbol) {
     let client = AuditContractClient::new(&env, &id);
     client.initialize(&Address::generate(&env));
 
-    let segment = Symbol::short("PHI");
+    let segment = symbol_short!("PHI");
     client.create_segment(&segment);
     (env, client, segment)
 }
@@ -55,9 +57,9 @@ fn log_phi_access(
     client.append_entry(
         segment,
         who,
-        &Symbol::short(what),
-        &Symbol::short(where_),
-        &Symbol::short("OK"),
+        &Symbol::new(&client.env, what),
+        &Symbol::new(&client.env, where_),
+        &symbol_short!("OK"),
     )
 }
 
@@ -127,15 +129,15 @@ fn phi_entries_carry_who_what_when_where() {
     // what — action on a resource, with an outcome
     assert_eq!(
         entry.action,
-        Symbol::short("READ"),
+        symbol_short!("READ"),
         "entry must record what"
     );
     assert_eq!(
         entry.target,
-        Symbol::short("REC_9"),
+        symbol_short!("REC_9"),
         "entry must record which resource"
     );
-    assert_eq!(entry.result, Symbol::short("OK"));
+    assert_eq!(entry.result, symbol_short!("OK"));
     // when — ledger timestamp
     assert_eq!(
         entry.timestamp, 1_700_000_000,
@@ -145,7 +147,7 @@ fn phi_entries_carry_who_what_when_where() {
     assert_eq!(entry.sequence, seq);
 
     // The segment is "where": a second segment must not see this entry.
-    let other = Symbol::short("OTHER");
+    let other = symbol_short!("OTHER");
     client.create_segment(&other);
     assert_eq!(
         client.get_entry_count(&other),
@@ -296,7 +298,7 @@ fn entry_tampering_breaks_subsequent_chain_links() {
 fn six_year_retention_constant_matches_hipaa() {
     // Six 365-day years plus two leap-day allowances.
     assert_eq!(HIPAA_RETENTION_SECS, 189_388_800);
-    assert!(HIPAA_RETENTION_SECS > 6 * 365 * 86_400);
+    const _: () = assert!(HIPAA_RETENTION_SECS > 6 * 365 * 86_400);
 }
 
 #[test]
@@ -395,9 +397,9 @@ fn end_to_end_hipaa_audit_scenario() {
     let entries = client.get_entries(&segment);
     assert_eq!(entries.len(), 3);
     let expected_actions = [
-        Symbol::short("READ"),
-        Symbol::short("UPDATE"),
-        Symbol::short("EXPORT"),
+        symbol_short!("READ"),
+        symbol_short!("UPDATE"),
+        symbol_short!("EXPORT"),
     ];
     for (i, e) in entries.iter().enumerate() {
         assert_eq!(e.actor, clinician); // who

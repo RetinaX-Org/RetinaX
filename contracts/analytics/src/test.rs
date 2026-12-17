@@ -232,7 +232,7 @@ fn test_trend_over_time_buckets() {
 
 #[test]
 fn test_stale_data_invalidation() {
-    let (env, client, admin, aggregator) = setup();
+    let (env, client, _admin, aggregator) = setup();
 
     let kind = symbol_short!("STALE");
     let dims = MetricDimensions {
@@ -329,7 +329,7 @@ fn test_trend_accuracy_with_missing_data_points() {
 
 #[test]
 fn test_trend_time_series_boundaries() {
-    let (env, client, _admin, aggregator) = setup();
+    let (_env, client, _admin, _aggregator) = setup();
     let kind = symbol_short!("BOUND");
     let dims = None;
 

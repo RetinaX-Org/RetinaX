@@ -19,6 +19,16 @@ The workspace test suite is rooted at [`test/`](../test). Files outside contract
 | **Negative Tests** | `test/negative/` | Error path validation | cargo test | `cargo test --workspace --all-targets` |
 | **Upgrade Tests** | `test/upgrade/` | State migration correctness | cargo test | `cargo test --workspace --all-targets` |
 
+## Running Tests
+
+```bash
+cargo test --workspace --all-targets          # everything CI runs
+cargo test -p vision_records                  # one contract
+cargo test -p vision_records --lib            # unit tests only
+cargo test -p vision_records <name> -- --nocapture   # one test, with output
+make test-js                                  # website tests
+```
+
 ## Test Writing Conventions
 
 ### Naming Conventions
@@ -651,3 +661,19 @@ All test files must include:
 ```
 
 This testing strategy provides a comprehensive framework for maintaining code quality, security, and performance across the entire RetinaX contract suite.
+
+## Troubleshooting
+
+### Common Issues
+
+1. **Test fails with "not initialized"**: Ensure `setup_test_env()` is called
+2. **Permission errors**: Grant necessary permissions before operations
+3. **Rate limit errors**: Adjust rate limits or use verified providers
+4. **Timestamp issues**: Use `env.ledger().set_timestamp()` for time-dependent tests
+
+### Debug Tips
+
+1. Use `--nocapture` to see print statements
+2. Use `RUST_BACKTRACE=1` for stack traces
+3. Check event logs for detailed error information
+4. Verify test data setup before assertions

@@ -22,14 +22,12 @@ extern crate std;
 use ed25519_dalek::{Signer, SigningKey};
 use soroban_sdk::{
     contract, contractimpl,
-    testutils::Address as _,
+    testutils::{Address as _, Ledger as _},
     Address, Bytes, BytesN, Env,
 };
 
 use crate::meta_tx::{build_grant_message, verify_meta_signature};
-use crate::nonce::{
-    current_nonce, get_and_increment_nonce, validate_and_increment_nonce,
-};
+use crate::nonce::{current_nonce, get_and_increment_nonce, validate_and_increment_nonce};
 use crate::CommonError;
 
 #[contract]
@@ -87,22 +85,21 @@ fn canonical_message_layout_is_stable_and_order_dependent() {
 
         let m1 = build_grant_message(env, &patient, &grantee_a, 1, 100, 0);
         let m2 = build_grant_message(env, &patient, &grantee_a, 1, 100, 0);
-        assert_eq!(m1, m2, "building the same message twice must produce identical bytes");
+        assert_eq!(
+            m1, m2,
+            "building the same message twice must produce identical bytes"
+        );
 
-        let m_different_grantee =
-            build_grant_message(env, &patient, &grantee_b, 1, 100, 0);
+        let m_different_grantee = build_grant_message(env, &patient, &grantee_b, 1, 100, 0);
         assert_ne!(m1, m_different_grantee);
 
-        let m_different_level =
-            build_grant_message(env, &patient, &grantee_a, 2, 100, 0);
+        let m_different_level = build_grant_message(env, &patient, &grantee_a, 2, 100, 0);
         assert_ne!(m1, m_different_level);
 
-        let m_different_expiry =
-            build_grant_message(env, &patient, &grantee_a, 1, 101, 0);
+        let m_different_expiry = build_grant_message(env, &patient, &grantee_a, 1, 101, 0);
         assert_ne!(m1, m_different_expiry);
 
-        let m_different_nonce =
-            build_grant_message(env, &patient, &grantee_a, 1, 100, 1);
+        let m_different_nonce = build_grant_message(env, &patient, &grantee_a, 1, 100, 1);
         assert_ne!(m1, m_different_nonce);
     });
 }
@@ -133,8 +130,7 @@ fn verify_meta_signature_rejects_a_tampered_message() {
         let pk = BytesN::from_array(env, &pk.to_array());
         let patient = BytesN::from_array(env, &[1u8; 32]);
         let grantee = BytesN::from_array(env, &[2u8; 32]);
-        let (_signed_msg, sig) =
-            sign_grant_message(env, &sk, &patient, &grantee, 1, 100, 0);
+        let (_signed_msg, sig) = sign_grant_message(env, &sk, &patient, &grantee, 1, 100, 0);
 
         // Build a DIFFERENT message (level bumped) and verify the ORIGINAL
         // signature against it. The host must panic.
@@ -218,8 +214,7 @@ fn expired_meta_transaction_is_rejected_at_the_application_layer() {
         // at T=500 — a well-formed but stale signature.
         env.ledger().set_timestamp(1_000);
         let expired_at = 500u64;
-        let (msg, sig) =
-            sign_grant_message(env, &sk, &patient, &grantee, 1, expired_at, 0);
+        let (msg, sig) = sign_grant_message(env, &sk, &patient, &grantee, 1, expired_at, 0);
 
         // Application-layer guard: never submit the signature when the
         // message has expired. Callers should write exactly this check.

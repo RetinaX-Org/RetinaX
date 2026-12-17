@@ -13,7 +13,9 @@
 #![allow(clippy::unwrap_used, clippy::arithmetic_side_effects)]
 
 use audit::contract::{AuditContract, AuditContractClient, AuditLogEntry};
-use soroban_sdk::{testutils::Address as _, testutils::Ledger as _, Address, Env, Symbol, Vec};
+use soroban_sdk::{
+    symbol_short, testutils::Address as _, testutils::Ledger as _, Address, Env, Symbol, Vec,
+};
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -27,7 +29,7 @@ fn setup() -> (Env, AuditContractClient<'static>, Address, Symbol) {
     let admin = Address::generate(&env);
     client.initialize(&admin);
 
-    let segment = Symbol::short("ACCESS");
+    let segment = symbol_short!("ACCESS");
     client.create_segment(&segment);
 
     (env, client, admin, segment)
@@ -44,9 +46,9 @@ fn append(
     client.append_entry(
         segment,
         actor,
-        &Symbol::short(action),
-        &Symbol::short(target),
-        &Symbol::short(result),
+        &Symbol::new(&client.env, action),
+        &Symbol::new(&client.env, target),
+        &Symbol::new(&client.env, result),
     )
 }
 
@@ -190,7 +192,7 @@ fn a_rejected_segment_recreation_leaves_the_existing_entries_intact() {
 #[test]
 fn appending_to_one_segment_does_not_touch_another() {
     let (env, client, _admin, segment) = setup();
-    let other = Symbol::short("BILLING");
+    let other = symbol_short!("BILLING");
     client.create_segment(&other);
     let actor = Address::generate(&env);
 
@@ -238,14 +240,14 @@ fn an_entrys_timestamp_is_frozen_when_it_is_appended() {
 fn appending_to_an_unknown_segment_creates_nothing() {
     let (env, client, _admin, _segment) = setup();
     let actor = Address::generate(&env);
-    let ghost = Symbol::short("GHOST");
+    let ghost = symbol_short!("GHOST");
 
     let result = client.try_append_entry(
         &ghost,
         &actor,
-        &Symbol::short("READ"),
-        &Symbol::short("REC1"),
-        &Symbol::short("OK"),
+        &symbol_short!("READ"),
+        &symbol_short!("REC1"),
+        &symbol_short!("OK"),
     );
     assert!(result.is_err(), "appending to an unknown segment must fail");
 

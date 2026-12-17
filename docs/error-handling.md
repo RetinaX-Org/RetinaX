@@ -1,6 +1,6 @@
 # Error Handling and Recovery
 
-This guide describes how integrators and maintainers should handle contract errors. Numeric codes and variant names are maintained in [Contract Error Code Reference](error-codes.md). Example negative tests are documented in [Error Handling and Negative Test Scenarios](error_scenarios.md).
+This guide describes how integrators and maintainers should handle contract errors. Numeric codes and variant names are maintained in [Contract Error Code Reference](error-codes.md).
 
 ## Handling Contract Results
 
@@ -53,4 +53,27 @@ Use alerts for:
 
 ## Testing
 
-Every error branch should have a focused negative test. Test successful recovery separately from the original failure, and avoid assertions that only check `assert!(true)`.
+Every error branch should have a focused negative test. Test successful recovery separately from the original failure.
+
+### Scenario Matrix
+
+| Scenario | Expected behavior | Reference error |
+|---|---|---|
+| Unauthorized caller | Operation is rejected and no state changes | Contract-specific authorization variant |
+| Invalid input | Operation rejects malformed or out-of-range data | `InvalidInput` |
+| Missing resource | Operation reports that the entity does not exist | `UserNotFound`, `RecordNotFound`, or contract-specific not-found variant |
+| State conflict | Operation is rejected without overwriting current state | `AlreadyInitialized`, `DuplicateRecord`, or contract-specific conflict variant |
+| Transient failure | Operation can be retried with bounded backoff | `TransientFailure`, `StorageError`, or contract-specific transient variant |
+
+### Test Location
+
+Workspace negative and upgrade scenarios are maintained under [`test/negative/`](../test/negative) and [`test/upgrade/`](../test/upgrade). Contract-specific integration scenarios belong in the affected contract's `tests/` directory.
+
+### Test Requirements
+
+Each scenario must:
+
+- Exercise the public contract operation, not only a helper
+- Assert the exact exported error variant or code
+- Verify state preservation after the failure
+- Avoid placeholder assertions or tests that cannot fail

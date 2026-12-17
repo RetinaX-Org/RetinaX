@@ -1,7 +1,7 @@
 # Contract Error Code Reference
 
 This document is the canonical reference for Soroban `#[contracterror]` enums in RetinaX.
-For handling and recovery behavior, see [Error Handling and Recovery](error-handling.md). For example negative-test scenarios, see [Error Handling and Negative Test Scenarios](error_scenarios.md).
+For handling and recovery behavior, and for negative-test scenarios, see [Error Handling and Recovery](error-handling.md).
 
 ## Shared `CommonError`
 

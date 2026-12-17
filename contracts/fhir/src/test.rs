@@ -1,9 +1,6 @@
 #![cfg(test)]
 
-use crate::{
-    types::{Gender, ObservationStatus},
-    FhirContract, FhirContractClient,
-};
+use crate::{types::Gender, FhirContract, FhirContractClient};
 use proptest::prelude::*;
 use soroban_sdk::{testutils::Address as _, Address, Bytes, Env, String};
 

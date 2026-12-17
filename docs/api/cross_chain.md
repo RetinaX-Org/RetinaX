@@ -374,5 +374,5 @@ This contract typically integrates with:
 ## Related Documentation
 
 - [Cross-Chain Design](../cross_chain.md)
-- [Merkle Proof Verification](../ZK_INTEGRATION.md#merkle-proofs)
+- [Merkle Proof Verification](../zk-integration-guide.md)
 - [Data Portability](../data-portability.md)

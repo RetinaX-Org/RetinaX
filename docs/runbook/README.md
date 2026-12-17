@@ -13,14 +13,11 @@ This runbook is the operational source of truth for production deployments, upgr
 
 ## Scope
 
-This runbook consolidates operational procedures previously spread across:
+These documents cover deployment, monitoring, upgrades and incident response end to end. Related guides:
 
-- `docs/deployment.md`
-- `docs/operations.md`
-- `docs/monitoring.md`
-- `docs/upgrade_procedures.md`
-- `docs/incident-response-plan.md`
-- `docs/emergency-protocol.md`
+- [Operations Guide](../operations.md): backups, troubleshooting and performance tuning
+- [Emergency Access Protocol](../emergency-protocol.md): on-chain emergency access
+- [Deployment Security](../deployment-security.md): key ceremony and deployer-key handling
 
 ## Operating Principles
 

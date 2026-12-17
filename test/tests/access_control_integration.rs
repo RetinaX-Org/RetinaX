@@ -19,10 +19,7 @@ extern crate std;
 use access_control::{
     AccessControlContract, AccessControlContractClient, Permission as AcPermission, Role as AcRole,
 };
-use soroban_sdk::{
-    testutils::{Address as _, Ledger as _},
-    Address, Env, Vec,
-};
+use soroban_sdk::{testutils::Address as _, Address, Env, Vec};
 use vision_records::{
     Permission as VrPermission, VisionRecordsContract, VisionRecordsContractClient,
 };

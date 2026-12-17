@@ -478,8 +478,8 @@ pub struct RateChangeProposal {
 
 ## Related Documentation
 
-- [Admin Tier System](../governance.md#admin-tiers)
-- [MultiSig Pattern](../security.md#multisig)
+- [Admin Tier System](../common-library.md#admin-tiers)
+- [MultiSig Pattern](../common-library.md#multisig)
 - [Treasury Integration](./treasury.md) — connected via Governor
 
 ## Bonded Slashing Evidence (Issue #460)

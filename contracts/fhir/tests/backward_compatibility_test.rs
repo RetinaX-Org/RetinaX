@@ -1,7 +1,5 @@
 use fhir::{FhirContract, FhirContractClient};
-use soroban_sdk::{
-    symbol_short, testutils::Address as _, Address, Bytes, Env, IntoVal, Map, String, Symbol,
-};
+use soroban_sdk::{testutils::Address as _, Address, Bytes, Env, String};
 
 #[test]
 fn test_v1_resource_can_be_read_by_v2_logic() {

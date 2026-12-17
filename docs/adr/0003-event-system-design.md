@@ -38,7 +38,7 @@ RetinaX is a multi-contract system that must be:
 - Pair events with **error logging** where appropriate:
   - On certain failures, log to an in-contract error ring buffer and emit an error event.
 - Integrate with off-chain monitoring:
-  - Index events into the Prometheus/Grafana stack described in `docs/monitoring.md`.
+  - Index events into the Prometheus/Grafana stack described in `docs/runbook/monitoring.md`.
   - Use events as a source for:
     - Contract health dashboards
     - Alert rules (e.g., error rate anomalies, failed cross-chain messages).
@@ -74,5 +74,5 @@ RetinaX is a multi-contract system that must be:
   - `contracts/vision_records/src/errors.rs`
   - Surfaces error logs and metrics via contract methods and events.
 - Monitoring setup:
-  - `docs/monitoring.md`
+  - `docs/runbook/monitoring.md`
   - `scripts/monitor/*` (Prometheus, Grafana, Alertmanager, health checks)

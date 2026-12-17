@@ -96,8 +96,6 @@ impl VisionRecordsContract {
             {
                 let hex = soroban_str_to_std(&sv);
                 if let Some(bytes) = hex_to_bytes(&hex) {
-                let hex = sv.to_string();
-                if let Some(bytes) = retinax_common::hex_to_bytes(&hex) {
                     master_bytes = bytes;
                 }
             }
@@ -247,8 +245,6 @@ impl VisionRecordsContract {
             {
                 let hex = soroban_str_to_std(&sv);
                 if let Some(bytes) = hex_to_bytes(&hex) {
-                let hex = sv.to_string();
-                if let Some(bytes) = retinax_common::hex_to_bytes(&hex) {
                     master_bytes_batch = bytes;
                 }
             }
@@ -412,7 +408,10 @@ impl VisionRecordsContract {
                             Some(record_id),
                             AccessAction::Read,
                             AccessResult::Denied,
-                            Some(String::from_str(&env, "Record has expired per retention policy")),
+                            Some(String::from_str(
+                                &env,
+                                "Record has expired per retention policy",
+                            )),
                         );
                         audit::add_audit_entry(&env, &audit_entry);
                         events::publish_audit_log_entry(&env, &audit_entry);
@@ -452,8 +451,6 @@ impl VisionRecordsContract {
                     {
                         let hex = soroban_str_to_std(&sv);
                         if let Some(bytes) = hex_to_bytes(&hex) {
-                        let hex = sv.to_string();
-                        if let Some(bytes) = retinax_common::hex_to_bytes(&hex) {
                             master_bytes = bytes;
                         }
                     }
@@ -719,7 +716,9 @@ impl VisionRecordsContract {
         let mut records: Vec<VisionRecord> = Vec::new(&env);
         for i in 0..ids.len() {
             let record_id = ids.get(i).unwrap();
-            if archive::is_archived(&env, record_id) || retention::is_record_expired(&env, record_id) {
+            if archive::is_archived(&env, record_id)
+                || retention::is_record_expired(&env, record_id)
+            {
                 continue;
             }
             let key = (symbol_short!("RECORD"), record_id);

@@ -478,7 +478,7 @@ fn test_hipaa_audit_compliance() {
 ### Security References
 - [Security Architecture](../security/overview.md)
 - [Access Control Matrix](../security/access-control-matrix.md)
-- [Incident Response Plan](../incident-response-plan.md)
+- [Incident Response Plan](../runbook/incident-response.md)
 
 ---
 

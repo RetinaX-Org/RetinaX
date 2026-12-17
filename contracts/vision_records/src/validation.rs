@@ -20,7 +20,6 @@ const MAX_HASH_LEN: u32 = 64;
 const MAX_INSURANCE_HASH_LEN: u32 = 128;
 const MAX_EMERGENCY_ATTESTATION_LEN: u32 = 512;
 
-const MIN_DURATION_SECONDS: u64 = 3600; // 1 hour
 const MAX_DURATION_SECONDS: u64 = 157_680_000; // 5 years
 
 /// Validate a user's name.

@@ -45,9 +45,9 @@ The Health Insurance Portability and Accountability Act (HIPAA) sets national st
 
 | HIPAA Section | Requirement | RetinaX Implementation | Source Code Reference |
 |---------------|--------------|---------------------|---------------------|
-| § 164.404 | **Breach Notification** - Notification of breach | Emergency protocol with incident response | `docs/emergency-protocol.md`, `docs/incident-response-plan.md` |
+| § 164.404 | **Breach Notification** - Notification of breach | Emergency protocol with incident response | `docs/emergency-protocol.md`, `docs/runbook/incident-response.md` |
 | § 164.404(b) | **Individual Notification** - Notify affected individuals | Automated breach notification system | `contracts/compliance/src/breach_notification.rs` |
-| § 164.404(c) | **Media Notification** - Notify prominent media outlets | Coordinated media notification process | `docs/incident-response-plan.md` |
+| § 164.404(c) | **Media Notification** - Notify prominent media outlets | Coordinated media notification process | `docs/runbook/incident-response.md` |
 | § 164.404(d) | **Notification to Secretary** - Notify HHS Secretary | Regulatory reporting integration | `contracts/compliance/src/regulatory_reporting.rs` |
 
 ## 🔧 Technical Implementation Details

@@ -1,9 +1,9 @@
+use retinax_delegation::{DelegationContract, DelegationContractClient};
 use soroban_sdk::{
     symbol_short,
     testutils::{Address as _, Events as _},
     vec, Address, Env, IntoVal,
 };
-use retinax_delegation::{DelegationContract, DelegationContractClient};
 
 #[test]
 fn initialize_publishes_admin_event() {

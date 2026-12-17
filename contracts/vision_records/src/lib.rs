@@ -59,7 +59,7 @@ use retinax_common::{
     concurrency::ResolutionStrategy, progressive_auth, risk_engine, session, whitelist, AdminTier,
     MeteringOpType, UpdateOutcome, VersionStamp,
 };
-use teye_common::{
+use retinax_common::{
     keys::memory::{hex_to_bytes, KeyManager},
     soroban_str_to_std,
 };
@@ -383,3 +383,8 @@ mod test_portability;
 mod test_rate_limit_bypass;
 #[cfg(test)]
 mod test_retention;
+
+#[cfg(test)]
+mod test_prescription_endpoints;
+#[cfg(test)]
+mod test_rbac_failure;

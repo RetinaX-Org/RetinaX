@@ -33,9 +33,8 @@ The protocol needs privacy-preserving verification for sensitive workflows such 
 - contracts/zk_verifier/
 - contracts/zk_voting/
 - sdk/zk_prover/
-- docs/ZK_INTEGRATION.md
-- docs/zk-architecture.md
 - docs/zk-integration-guide.md
+- docs/zk-architecture.md
 - docs/post-quantum-zk-research.md
 
 ## Implementation Notes

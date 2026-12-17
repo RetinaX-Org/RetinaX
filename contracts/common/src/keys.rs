@@ -137,7 +137,6 @@ mod soroban_impl {
 }
 
 /// Allocation-backed keys used by the native utilities and WASM record storage.
-
 pub mod memory {
     extern crate alloc;
     use self::alloc::collections::BTreeMap;

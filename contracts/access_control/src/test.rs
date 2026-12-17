@@ -499,7 +499,7 @@ fn test_error_paused() {
     let contract_id = env.register(AccessControlContract, ());
     let client = AccessControlContractClient::new(&env, &contract_id);
     let admin = Address::generate(&env);
-    let user = Address::generate(&env);
+    let _user = Address::generate(&env);
     client.initialize(&admin);
     client.set_paused(&admin, &true);
 

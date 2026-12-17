@@ -871,18 +871,6 @@ impl IdentityContract {
         }
     }
 
-    /// Revoke a credential by its index. Only the issuer can revoke.
-    pub fn revoke(env: Env, issuer: Address, index: u64) -> Result<(), CredentialError> {
-        issuer.require_auth();
-        revocation::revoke(&env, &issuer, index);
-        Ok(())
-    }
-
-    /// Check if a credential has been revoked by its issuer.
-    pub fn is_revoked(env: Env, issuer: Address, index: u64) -> bool {
-        revocation::is_revoked(&env, &issuer, index)
-    }
-
     fn require_active_owner(env: &Env, caller: &Address) -> Result<(), RecoveryError> {
         if !recovery::is_owner_active(env, caller) {
             return Err(RecoveryError::Unauthorized);

@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used)]
 use audit::contract::{AuditContract, AuditContractClient};
-use soroban_sdk::{testutils::Address as _, Address, Env, Symbol};
+use soroban_sdk::{symbol_short, testutils::Address as _, Address, Env};
 
 #[test]
 fn test_append_entry_sequence_increments_from_zero() {
@@ -10,12 +10,12 @@ fn test_append_entry_sequence_increments_from_zero() {
     let client = AuditContractClient::new(&env, &id);
     let admin = Address::generate(&env);
     client.initialize(&admin);
-    let segment = Symbol::short("SEQ");
+    let segment = symbol_short!("SEQ");
     client.create_segment(&segment);
 
-    let action = Symbol::short("ACT");
-    let target = Symbol::short("TGT");
-    let result_sym = Symbol::short("OK");
+    let action = symbol_short!("ACT");
+    let target = symbol_short!("TGT");
+    let result_sym = symbol_short!("OK");
 
     let s1 = client.append_entry(&segment, &admin, &action, &target, &result_sym);
     let s2 = client.append_entry(&segment, &admin, &action, &target, &result_sym);

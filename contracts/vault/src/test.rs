@@ -381,7 +381,8 @@ fn test_deadman_release_with_grace_period_allowed_after_grace_ends() {
     );
 
     // Advance past inactivity + grace period: 1000 + 3600 + 600 + 1 = 5201
-    env.ledger().set_timestamp(1_000 + inactivity_secs + grace_period_secs + 1);
+    env.ledger()
+        .set_timestamp(1_000 + inactivity_secs + grace_period_secs + 1);
 
     let result = vault.trigger_deadman_release(&owner);
     assert!(result);
@@ -428,7 +429,10 @@ fn test_legacy_vault_record_backward_compatibility() {
 
     // Before inactivity timeout, release rejected
     env.ledger().set_timestamp(1_000 + 3_000);
-    assert_eq!(vault.try_trigger_deadman_release(&owner), Err(Ok(VaultError::DeadmanNotReady)));
+    assert_eq!(
+        vault.try_trigger_deadman_release(&owner),
+        Err(Ok(VaultError::DeadmanNotReady))
+    );
 
     // After inactivity timeout (grace period is 0), release succeeds
     env.ledger().set_timestamp(1_000 + 3_601);

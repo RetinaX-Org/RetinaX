@@ -193,7 +193,7 @@ The treasury contract manages a single token balance (a SAC-compatible asset) he
   - Combine on-chain multi-sig with off-chain governance (e.g., Governor + Timelock).
   - Configure `threshold` according to risk (e.g., 2-of-3 or 3-of-5).
 - Monitoring:
-  - Use the existing monitoring stack (`docs/monitoring.md`) to:
+  - Use the existing monitoring stack (`docs/runbook/monitoring.md`) to:
     - Track treasury proposal execution events.
     - Alert on large or unusual outflows by category.
 

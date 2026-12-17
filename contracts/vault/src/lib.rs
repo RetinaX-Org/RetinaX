@@ -137,9 +137,10 @@ impl VaultContract {
         env.storage()
             .persistent()
             .set(&(VAULT, owner.clone()), &record);
-        env.storage()
-            .persistent()
-            .set(&(symbol_short!("GRACE"), owner.clone()), &policy.grace_period_secs);
+        env.storage().persistent().set(
+            &(symbol_short!("GRACE"), owner.clone()),
+            &policy.grace_period_secs,
+        );
 
         let shares = sss::split(
             secret_seed.to_array(),
@@ -321,9 +322,10 @@ impl VaultContract {
         env.storage()
             .persistent()
             .set(&(VAULT, owner.clone()), &record);
-        env.storage()
-            .persistent()
-            .set(&(symbol_short!("GRACE"), owner.clone()), &policy.grace_period_secs);
+        env.storage().persistent().set(
+            &(symbol_short!("GRACE"), owner.clone()),
+            &record.policy.grace_period_secs,
+        );
 
         Ok(RotationEvent {
             owner,
@@ -351,9 +353,7 @@ impl VaultContract {
             .persistent()
             .get(&(symbol_short!("GRACE"), owner.clone()));
         let grace = grace_override.unwrap_or(record.policy.grace_period_secs);
-        let effective_release_at = record
-            .deadman_release_at
-            .saturating_add(grace);
+        let effective_release_at = record.deadman_release_at.saturating_add(grace);
         if env.ledger().timestamp() < effective_release_at {
             return Err(VaultError::DeadmanNotReady);
         }

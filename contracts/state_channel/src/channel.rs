@@ -1,5 +1,5 @@
-use soroban_sdk::{contracttype, symbol_short, Address, Env, Symbol};
 use retinax_common::{ChannelStatus, CommonError};
+use soroban_sdk::{contracttype, symbol_short, Address, Env, Symbol};
 
 #[contracttype]
 #[derive(Clone, Debug)]

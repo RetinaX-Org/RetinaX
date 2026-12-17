@@ -14,7 +14,7 @@
 
 use compliance::{
     breach_detector::{AccessEvent, BreachDetector},
-    gdpr::{self, ErasureManager},
+    gdpr::{self},
     hipaa,
     rules_engine::{Jurisdiction, OperationContext, RulesEngine},
 };
@@ -368,9 +368,9 @@ fn test_sanctioned_region_restrictions() {
     let sanctioned = client.get_sanctioned_regions();
 
     // Verify sanctioned regions list
-    assert!(sanctioned.contains(&s(&env, "KP")));
-    assert!(sanctioned.contains(&s(&env, "IR")));
-    assert!(sanctioned.contains(&s(&env, "SY")));
+    assert!(sanctioned.contains(s(&env, "KP")));
+    assert!(sanctioned.contains(s(&env, "IR")));
+    assert!(sanctioned.contains(s(&env, "SY")));
 
     // Attempt data transfer to sanctioned region should fail
     let registry_id = env.register(MockDataRegistry, ());
@@ -762,7 +762,7 @@ fn test_unknown_jurisdiction_handling() {
 
     // Should apply most restrictive rules when uncertain
     assert!(
-        verdict.rules_evaluated >= 0,
+        verdict.rules_evaluated > 0,
         "Should evaluate applicable rules"
     );
 }
@@ -788,7 +788,7 @@ fn test_rapid_jurisdiction_changes() {
     ];
 
     for (i, juris) in jurisdictions.iter().enumerate() {
-        let mut ctx = create_operation_context(
+        let ctx = create_operation_context(
             &env,
             &format!("traveling_user_{}", i),
             "record.access",

@@ -4,50 +4,7 @@ This runbook covers day-2 operations for deployed RetinaX contracts.
 
 ## 1. Monitoring Setup
 
-The repository includes a Prometheus + Alertmanager + Grafana stack in `scripts/monitor/`.
-
-### 1.1 Start monitoring stack
-
-```bash
-cd scripts/monitor
-docker-compose up -d
-```
-
-Endpoints:
-
-- Grafana: `http://localhost:3000` (default `admin/admin`)
-- Prometheus: `http://localhost:9090`
-- Alertmanager: `http://localhost:9093`
-
-### 1.2 Configure contract health source
-
-1. Set environment for the health checker:
-
-```bash
-export RPC_URL="https://rpc-futurenet.stellar.org"
-export CONTRACT_ID="<deployed-contract-id>"
-```
-
-2. Run health probe:
-
-```bash
-./scripts/monitor/health_check.sh
-```
-
-3. Ensure your metrics endpoint/exporter is reachable by Prometheus at the target in `scripts/monitor/prometheus/prometheus.yml`.
-
-### 1.3 Alert policy basics
-
-Configured alerts (`scripts/monitor/prometheus/alerts.yml`):
-
-- `RPCDown` (critical)
-- `HighErrorRate` (warning)
-- `SlowRPCResponse` (warning)
-
-Recommended response targets:
-
-- Critical: acknowledge within 5 minutes
-- Warning: investigate within 30 minutes
+See [Monitoring & Alerting Setup](runbook/monitoring.md) for the Prometheus, Alertmanager and Grafana stack, health probes, alert thresholds and response targets.
 
 ## 2. Backup Procedures
 
@@ -161,35 +118,9 @@ Actions:
 
 ## 5. Upgrade Procedures
 
-## 5.1 Pre-upgrade
+See the [Contract Upgrade Playbook](runbook/upgrades.md) for the upgrade workflow, canary strategy and rollback steps.
 
-1. Freeze non-essential writes for the target contract
-2. Run full test suite and upgrade tests under `test/upgrade/`
-3. Build artifacts and capture checksums:
-
-```bash
-./scripts/build_release_artifacts.sh
-```
-
-4. Confirm rollback descriptor and previous contract ID are available
-
-## 5.2 Execute upgrade rollout
-
-1. Deploy new contract version to staging/testnet
-2. Verify read/write compatibility and auth behavior
-3. Run canary traffic against the new contract ID
-4. Promote to production and update consumer configs atomically
-
-If state migration logic is involved, validate it with the simulation scaffold in `scripts/simulate_upgrade.rs` and migration tests before production rollout.
-
-## 5.3 Post-upgrade verification
-
-1. Validate core read/write flows
-2. Validate authorization enforcement and emitted violation events
-3. Monitor error rate/latency for at least one full observation window
-4. Publish release notes with version, contract IDs, and checksum references
-
-## 5.4 Rollback decision triggers
+### 5.1 Rollback decision triggers
 
 Rollback immediately when any of the following are true:
 

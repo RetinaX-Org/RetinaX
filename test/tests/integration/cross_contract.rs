@@ -44,7 +44,7 @@ fn test_e2e_cross_contract_patient_record_lifecycle() {
 
     // Add guardian to patient identity
     let guardian = Address::generate(&env);
-    let _ = identity_client.add_guardian(&admin, &guardian);
+    identity_client.add_guardian(&admin, &guardian);
     assert!(
         identity_client.is_guardian(&admin, &guardian),
         "Guardian must be registered in Identity contract"
@@ -87,7 +87,7 @@ fn test_e2e_cross_contract_patient_record_lifecycle() {
     );
 
     // Grant access to eye care provider for 3600 seconds
-    let _ = vision_client.grant_access(&patient, &patient, &provider, &AccessLevel::Read, &3600u64);
+    vision_client.grant_access(&patient, &patient, &provider, &AccessLevel::Read, &3600u64);
 
     let data_hash = String::from_str(&env, "QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG");
 

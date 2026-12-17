@@ -9,9 +9,9 @@
 //! hijacked step. The contract has no explicit revoke entrypoint, so a broken
 //! link is modelled by a failed proof, which ends that task permanently.
 
+use retinax_delegation::task_queue::TaskStatus;
+use retinax_delegation::{DelegationContract, DelegationContractClient};
 use soroban_sdk::{testutils::Address as _, Address, Bytes, BytesN, Env};
-use teye_delegation::task_queue::TaskStatus;
-use teye_delegation::{DelegationContract, DelegationContractClient};
 
 const INITIAL_REPUTATION: u32 = 100;
 const SLASH_PENALTY: u32 = 10;

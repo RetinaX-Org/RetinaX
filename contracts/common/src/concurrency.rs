@@ -741,7 +741,10 @@ mod tests {
                     String::from_str(&env, "diagnosis")
                 );
             }
-            other => panic!("expected Conflicted for overlapping fields, got {:?}", other),
+            other => panic!(
+                "expected Conflicted for overlapping fields, got {:?}",
+                other
+            ),
         }
     }
 

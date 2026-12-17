@@ -1791,4 +1791,3 @@ pub fn publish_record_purged(env: &Env, record_id: u64) {
     };
     env.events().publish(topics, data);
 }
-

@@ -1,6 +1,6 @@
 # ZK Integration Guide
 
-This guide explains how to integrate Zero-Knowledge proofs into your Soroban smart contracts using the RetinaX ZK Verifier.
+This guide explains how to integrate Zero-Knowledge proofs into your Soroban smart contracts using the RetinaX ZK Verifier. For the curve, proof system, hash function and proof lifecycle, see [Zero-Knowledge Architecture Overview](zk-architecture.md).
 
 ## Overview
 

@@ -4,14 +4,7 @@ extern crate std;
 
 use std::collections::HashMap;
 
-use compliance::{
-    gdpr::register_gdpr_rules,
-    hipaa::register_hipaa_rules,
-    rules_engine::{
-        ComplianceReport, ComplianceRule, ComplianceVerdict, Jurisdiction, OperationContext,
-        Severity, Violation,
-    },
-};
+use compliance::rules_engine::{Jurisdiction, OperationContext, Severity, Violation};
 
 /// Test integer overflow protection with maximum u32 values
 #[test]
@@ -41,7 +34,7 @@ fn test_integer_overflow_u32_max_record_count() {
 /// Test integer overflow protection with maximum u64 timestamp
 #[test]
 fn test_integer_overflow_u64_max_timestamp() {
-    let mut ctx = OperationContext {
+    let ctx = OperationContext {
         actor: "admin".to_string(),
         actor_role: "admin".to_string(),
         action: "audit.log".to_string(),
@@ -91,7 +84,7 @@ fn test_integer_overflow_u32_max_sensitivity() {
 /// Test integer underflow protection with zero values
 #[test]
 fn test_integer_underflow_zero_values() {
-    let mut ctx = OperationContext {
+    let ctx = OperationContext {
         actor: "patient".to_string(),
         actor_role: "patient".to_string(),
         action: "record.view".to_string(),
@@ -127,7 +120,7 @@ fn test_integer_overflow_record_count_accumulation() {
     let mut total_records: u32 = 0;
 
     // Accumulate records up to near u32::MAX
-    for i in 0..1000 {
+    for _i in 0..1000 {
         let batch_size = (u32::MAX / 1000) + 1;
         total_records = total_records.saturating_add(batch_size);
     }
@@ -173,7 +166,7 @@ fn test_integer_overflow_bulk_access_threshold() {
     let mut access_count = 0u32;
 
     // Simulate bulk access detection
-    for i in 0..1000 {
+    for _i in 0..1000 {
         access_count = access_count.saturating_add(1);
 
         if access_count >= bulk_threshold {
@@ -395,7 +388,7 @@ fn test_integer_overflow_verdict_score_calculation() {
         0.0
     };
 
-    assert!(score >= 0.0 && score <= 100.0);
+    assert!((0.0..=100.0).contains(&score));
     assert!(score > 90.0); // 95% passed
 }
 
@@ -427,7 +420,7 @@ fn test_integer_overflow_access_control_levels() {
         ("max", u32::MAX),
     ];
 
-    for (name, level) in access_levels {
+    for (_name, level) in access_levels {
         // Verify level is set correctly
         assert_eq!(level, level);
 

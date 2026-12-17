@@ -1,5 +1,8 @@
 use super::{DelegationContract, DelegationContractClient};
-use soroban_sdk::{testutils::Address as _, Address, Bytes, BytesN, Env};
+use soroban_sdk::{
+    testutils::{Address as _, Events as _},
+    Address, Bytes, BytesN, Env,
+};
 
 fn setup() -> (Env, DelegationContractClient<'static>) {
     let env = Env::default();
@@ -154,5 +157,8 @@ fn test_direct_state_update_to_completed_rejected() {
         crate::task_queue::update_task(&env, task);
     }));
 
-    assert!(result.is_err(), "Direct update to Completed without passing verification must be rejected");
+    assert!(
+        result.is_err(),
+        "Direct update to Completed without passing verification must be rejected"
+    );
 }

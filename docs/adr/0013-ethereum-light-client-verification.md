@@ -103,4 +103,4 @@ Numbers are **relative**. A follow-up issue should run a **prototype measurement
   - Measure Soroban CPU for a minimal header-hash / Merkle receipt verification only (no consensus).
   - Spike ZK circuit for “receipt in block + block in ancestry” with on-chain verify hook.
   - Spec optimistic challenge window parameters for clinical_share messages.
-- References: ADR-0007, ADR-0008, `contracts/cross_chain/`, `docs/api/cross_chain.md`, `docs/ZK_INTEGRATION.md`.
+- References: ADR-0007, ADR-0008, `contracts/cross_chain/`, `docs/api/cross_chain.md`, `docs/zk-integration-guide.md`.

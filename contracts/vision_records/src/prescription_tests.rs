@@ -30,9 +30,9 @@ fn test_prescription_events_emission() {
     use crate::prescription::{
         self, LensType, OptionalContactLensData, Prescription, PrescriptionData,
     };
+    use retinax_common::state_machine::{LifecycleState, PrescriptionState, TransitionContext};
     use soroban_sdk::testutils::{Address as _, Events as _};
     use soroban_sdk::{symbol_short, Address, Env, String};
-    use retinax_common::state_machine::{self, LifecycleState, PrescriptionState, TransitionContext};
 
     let env = Env::default();
     env.mock_all_auths();

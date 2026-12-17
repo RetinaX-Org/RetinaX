@@ -168,10 +168,7 @@ fn data_minimisation_rule() -> ComplianceRule {
             .into(),
         evaluate: Box::new(|ctx: &OperationContext| {
             // Flag operations that access too many records.
-            if ctx.record_count > MINIMISATION_FIELD_LIMIT {
-                return false;
-            }
-            true
+            ctx.record_count <= MINIMISATION_FIELD_LIMIT
         }),
     }
 }

@@ -8,7 +8,7 @@ use test_framework::{StakingTestHarness, TestEnv};
 #[test]
 fn stake_unstake_and_withdraw_preserve_balances() {
     let mut env = TestEnv::new();
-    let mut harness = StakingTestHarness::new(&mut env, 0, 100);
+    let harness = StakingTestHarness::new(&mut env, 0, 100);
     let staker = harness.create_staker(1_000);
 
     harness.stake(&staker, 600);
@@ -30,7 +30,7 @@ fn stake_unstake_and_withdraw_preserve_balances() {
 #[test]
 fn reward_claim_is_idempotent_and_time_bounded() {
     let mut env = TestEnv::new();
-    let mut harness = StakingTestHarness::new(&mut env, 10, 0);
+    let harness = StakingTestHarness::new(&mut env, 10, 0);
     let staker = harness.create_staker(1_000);
 
     harness.env.set_timestamp(0);
@@ -44,7 +44,7 @@ fn reward_claim_is_idempotent_and_time_bounded() {
 #[test]
 fn multiple_stakers_conserve_principal_and_rewards() {
     let mut env = TestEnv::new();
-    let mut harness = StakingTestHarness::new(&mut env, 100, 0);
+    let harness = StakingTestHarness::new(&mut env, 100, 0);
     let alice = harness.create_staker(10_000);
     let bob = harness.create_staker(10_000);
 

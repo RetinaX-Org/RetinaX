@@ -119,6 +119,9 @@ pub enum ContractError {
     EvidenceNotFound = 23,
     EvidenceNotPending = 24,
     EvidenceBondInvalid = 25,
+    NotProvider = 26,
+    DelegationNotFound = 27,
+    DelegationExists = 28,
 }
 
 // ── Public-facing types (re-exported for test consumers) ─────────────────────
@@ -1279,7 +1282,7 @@ impl StakingContract {
         let stake_token: Address = env.storage().instance().get(&STAKE_TOKEN).unwrap();
         token::Client::new(&env, &stake_token).transfer(
             &reporter,
-            &env.current_contract_address(),
+            env.current_contract_address(),
             &bond,
         );
 
@@ -1335,7 +1338,9 @@ impl StakingContract {
         evidence.status = EvidenceStatus::Confirmed;
         evidence.slash_id = slash_id;
         evidence.resolved_at = env.ledger().timestamp();
-        env.storage().persistent().set(&(EVIDENCE, evidence_id), &evidence);
+        env.storage()
+            .persistent()
+            .set(&(EVIDENCE, evidence_id), &evidence);
 
         let stake_token: Address = env.storage().instance().get(&STAKE_TOKEN).unwrap();
         token::Client::new(&env, &stake_token).transfer(
@@ -1370,7 +1375,9 @@ impl StakingContract {
 
         evidence.status = EvidenceStatus::Rejected;
         evidence.resolved_at = env.ledger().timestamp();
-        env.storage().persistent().set(&(EVIDENCE, evidence_id), &evidence);
+        env.storage()
+            .persistent()
+            .set(&(EVIDENCE, evidence_id), &evidence);
 
         let stake_token: Address = env.storage().instance().get(&STAKE_TOKEN).unwrap();
         let admin: Address = env.storage().instance().get(&ADMIN).unwrap();
@@ -2216,3 +2223,6 @@ mod test_slippage;
 
 #[cfg(test)]
 mod test_loyalty_age;
+
+#[cfg(test)]
+mod test_delegation;

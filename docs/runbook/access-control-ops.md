@@ -24,7 +24,7 @@ This runbook is the operational source of truth for the `access_control` contrac
 
 Consumers consult it for authorization when configured:
 
-- `vision_records` — `set_access_control` / `get_access_control` (see `docs/deployment.md`).
+- `vision_records` — `set_access_control` / `get_access_control` (see `docs/runbook/deployment.md`).
 - `clinical_records` — falls back to `access_control` permission checks when an access-control address is registered (see `contracts/clinical_records/src/admin.rs`).
 
 ### 1.2 Required inputs before any operation
@@ -56,7 +56,7 @@ The registered contract administrator always passes `has_permission` for every p
 
 ### 1.4 Invocation conventions
 
-Commands follow the style used in `docs/runbook/incident-response.md` and `docs/deployment.md`:
+Commands follow the style used in `docs/runbook/incident-response.md` and `docs/runbook/deployment.md`:
 
 ```bash
 soroban contract invoke \
@@ -519,7 +519,7 @@ Each delegation records the delegator as the delegatee's parent, so the chain de
 | A user is rejected by a consumer despite valid RBAC | Whitelist enforcement is on and the user is not listed | `is_whitelist_enabled`, `check_whitelist`, `get_whitelisted_addresses` (§7) |
 | Custom grant/revoke fails with code 3 | No role assignment exists for that user | Assign a role first (§3.1) |
 | Admin-only call fails with code 1 | Caller is not the registered administrator | `get_admin`; complete the two-step handover (§4.2 step 4) |
-| Read-only query shows the expected role but the consumer still denies access | The consumer is not wired to this contract, or evaluates its own inline RBAC | `get_access_control` on `vision_records` (`docs/deployment.md`) |
+| Read-only query shows the expected role but the consumer still denies access | The consumer is not wired to this contract, or evaluates its own inline RBAC | `get_access_control` on `vision_records` (`docs/runbook/deployment.md`) |
 
 ### 6.3 Note on stale documentation
 

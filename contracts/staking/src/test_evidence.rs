@@ -1,8 +1,8 @@
 extern crate std;
 
 use soroban_sdk::{
-    testutils::Address as _, token::Client as TokenClient, token::StellarAssetClient,
-    Address, BytesN, Env,
+    testutils::Address as _, token::Client as TokenClient, token::StellarAssetClient, Address,
+    BytesN, Env,
 };
 
 use crate::{ContractError, EvidenceStatus, StakingContract, StakingContractClient};
@@ -64,7 +64,10 @@ fn confirmed_evidence_refunds_bond_and_can_be_appealed() {
     let slash_id = client.confirm_evidence(&admin, &evidence_id);
 
     assert_eq!(slash_id, 1);
-    assert_eq!(client.get_evidence(&evidence_id).status, EvidenceStatus::Confirmed);
+    assert_eq!(
+        client.get_evidence(&evidence_id).status,
+        EvidenceStatus::Confirmed
+    );
     assert_eq!(client.get_evidence(&evidence_id).slash_id, slash_id);
     assert_eq!(client.get_slash_record(&slash_id).amount, 400);
     assert_eq!(client.get_staked(&validator), 600);
@@ -89,7 +92,10 @@ fn rejection_forfeits_bond_and_never_slashes() {
     let evidence_id = client.submit_evidence(&reporter, &validator, &hash, &300, &50);
 
     client.reject_evidence(&admin, &evidence_id);
-    assert_eq!(client.get_evidence(&evidence_id).status, EvidenceStatus::Rejected);
+    assert_eq!(
+        client.get_evidence(&evidence_id).status,
+        EvidenceStatus::Rejected
+    );
     assert_eq!(client.get_evidence(&evidence_id).slash_id, 0);
     assert_eq!(client.get_staked(&validator), 1_000);
     let token = TokenClient::new(&env, &stake_token);
@@ -120,7 +126,10 @@ fn only_governance_can_review_submissions() {
         client.try_reject_evidence(&outsider, &evidence_id),
         Err(Ok(ContractError::Unauthorized))
     ));
-    assert_eq!(client.get_evidence(&evidence_id).status, EvidenceStatus::Pending);
+    assert_eq!(
+        client.get_evidence(&evidence_id).status,
+        EvidenceStatus::Pending
+    );
 }
 
 #[test]

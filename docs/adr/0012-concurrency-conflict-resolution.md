@@ -32,7 +32,6 @@ Multiple actors can update shared records concurrently, creating conflicts and i
 
 - contracts/common/src/vector_clock.rs
 - contracts/common/src/conflict_resolver.rs
-- contracts/common/src/operational_transform.rs
 - contracts/common/src/concurrency.rs
 
 ## Implementation Notes

@@ -10,8 +10,8 @@ use super::{
     VisualAcuity,
 };
 use soroban_sdk::{
-    testutils::Address as _, testutils::Events as _, xdr::ContractEventBody, xdr::ScVal, Address,
-    symbol_short, Env, IntoVal, String, TryFromVal, Val, Vec,
+    symbol_short, testutils::Address as _, testutils::Events as _, xdr::ContractEventBody,
+    xdr::ScVal, Address, Env, IntoVal, String, TryFromVal, Val, Vec,
 };
 
 const VALID_HASH: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
@@ -292,7 +292,7 @@ fn update_examination_versioned_emits_event_and_updates_data() {
     let emitted_events = env.events().all();
     assert!(emitted_events.events().iter().any(|event| {
         let ContractEventBody::V0(body) = &event.body;
-        body.topics.get(0) == Some(amended_topic.clone()) && body.data == expected_data
+        body.topics.first() == Some(&amended_topic) && body.data == expected_data
     }));
 }
 

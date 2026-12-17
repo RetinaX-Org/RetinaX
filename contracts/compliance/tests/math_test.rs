@@ -3,10 +3,7 @@
 use compliance::breach_detector::{AccessEvent, BreachDetector, BreachDetectorConfig};
 use compliance::retention::RetentionManager;
 use compliance::rules_engine::{Jurisdiction, OperationContext, RulesEngine, Severity};
-use soroban_sdk::{
-    contract, contractimpl, symbol_short, testutils::Address as _, Address, Env, Map, String,
-    Symbol, Vec,
-};
+use soroban_sdk::{contract, contractimpl, Env};
 
 #[contract]
 pub struct ComplianceMockContract;
@@ -180,7 +177,7 @@ fn test_retention_edge_cases() {
 
 #[test]
 fn test_floating_point_precision_boundaries() {
-    let env = Env::default();
+    let _env = Env::default();
     let mut engine = RulesEngine::new();
 
     // Mock many operations to ensure aggregate_score calculation is stable near limits

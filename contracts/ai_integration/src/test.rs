@@ -363,7 +363,7 @@ fn test_provider_score_calculation_via_confidence() {
 
     let flagged = client.get_flagged_requests();
     assert!(
-        flagged.contains(&r2),
+        flagged.contains(r2),
         "high-anomaly request must appear in flagged list"
     );
 }
@@ -522,7 +522,7 @@ fn test_set_anomaly_threshold_requires_admin() {
 
 #[test]
 fn test_anomaly_threshold_above_max_bps_rejected() {
-    let (env, client, admin, _operator) = setup();
+    let (_env, client, admin, _operator) = setup();
 
     // 10_001 exceeds MAX_BPS (10_000)
     let result = client.try_set_anomaly_threshold(&admin, &10_001);

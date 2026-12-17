@@ -314,8 +314,6 @@ flowchart LR
 
 Deployment and upgrade procedures:
 
-- [docs/deployment.md](deployment.md)
-- [docs/upgrade_procedures.md](upgrade_procedures.md)
 - [docs/runbook/deployment.md](runbook/deployment.md)
 - [docs/runbook/upgrades.md](runbook/upgrades.md)
 
@@ -337,6 +335,6 @@ Included workflows:
 ## 8. Cross-References
 
 - [docs/api.md](api.md)
-- [docs/monitoring.md](monitoring.md)
-- [docs/incident-response-plan.md](incident-response-plan.md)
+- [docs/runbook/monitoring.md](runbook/monitoring.md)
+- [docs/runbook/incident-response.md](runbook/incident-response.md)
 - [docs/security-audit-checklist.md](security-audit-checklist.md)

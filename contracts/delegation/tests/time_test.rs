@@ -1,5 +1,5 @@
-use soroban_sdk::{testutils::Ledger as _, Env};
 use retinax_delegation::{DelegationContract, DelegationContractClient};
+use soroban_sdk::{testutils::Ledger as _, Env};
 
 #[test]
 fn test_time() {

@@ -79,11 +79,7 @@ fn setup_fixture() -> TestFixture {
 }
 
 /// Helper to map an identity and return the local address
-fn map_patient(
-    fixture: &TestFixture,
-    source_chain: &str,
-    source_address: &str,
-) -> Address {
+fn map_patient(fixture: &TestFixture, source_chain: &str, source_address: &str) -> Address {
     let local_patient = Address::generate(&fixture.env);
     fixture.client.map_identity(
         &fixture.admin,
@@ -97,7 +93,11 @@ fn map_patient(
 #[test]
 fn test_identical_message_submitted_twice_rejected() {
     let fix = setup_fixture();
-    map_patient(&fix, "ethereum", "0x1111111111111111111111111111111111111111");
+    map_patient(
+        &fix,
+        "ethereum",
+        "0x1111111111111111111111111111111111111111",
+    );
 
     let message_id = Bytes::from_slice(&fix.env, b"unique_eth_msg_001");
     let message = CrossChainMessage {
@@ -108,21 +108,15 @@ fn test_identical_message_submitted_twice_rejected() {
     };
 
     // First submission must succeed
-    let first = fix.client.try_process_message(
-        &fix.relayer_1,
-        &message_id,
-        &message,
-        &fix.vision_contract,
-    );
+    let first =
+        fix.client
+            .try_process_message(&fix.relayer_1, &message_id, &message, &fix.vision_contract);
     assert!(first.is_ok(), "First message submission must succeed");
 
     // Second identical submission must fail with AlreadyProcessed
-    let second = fix.client.try_process_message(
-        &fix.relayer_1,
-        &message_id,
-        &message,
-        &fix.vision_contract,
-    );
+    let second =
+        fix.client
+            .try_process_message(&fix.relayer_1, &message_id, &message, &fix.vision_contract);
     assert_eq!(
         second,
         Err(Ok(CrossChainError::AlreadyProcessed)),
@@ -151,7 +145,8 @@ fn test_replay_protection_across_multiple_source_chains() {
         msg_id_bytes[..prefix.len()].copy_from_slice(prefix);
         let name_bytes = chain_name.as_bytes();
         let copy_len = name_bytes.len().min(32 - prefix.len());
-        msg_id_bytes[prefix.len()..prefix.len() + copy_len].copy_from_slice(&name_bytes[..copy_len]);
+        msg_id_bytes[prefix.len()..prefix.len() + copy_len]
+            .copy_from_slice(&name_bytes[..copy_len]);
 
         let message_id = Bytes::from_slice(&fix.env, &msg_id_bytes);
         let message = CrossChainMessage {
@@ -168,7 +163,11 @@ fn test_replay_protection_across_multiple_source_chains() {
             &message,
             &fix.vision_contract,
         );
-        assert!(res1.is_ok(), "First attempt for chain {} must succeed", chain_name);
+        assert!(
+            res1.is_ok(),
+            "First attempt for chain {} must succeed",
+            chain_name
+        );
 
         // Replay attempt on same chain fails
         let res2 = fix.client.try_process_message(
@@ -247,21 +246,15 @@ fn test_different_relayers_cannot_replay_same_message() {
     };
 
     // Relayer 1 processes message successfully
-    let res1 = fix.client.try_process_message(
-        &fix.relayer_1,
-        &message_id,
-        &message,
-        &fix.vision_contract,
-    );
+    let res1 =
+        fix.client
+            .try_process_message(&fix.relayer_1, &message_id, &message, &fix.vision_contract);
     assert!(res1.is_ok());
 
     // Relayer 2 attempts to process the exact same message
-    let res2 = fix.client.try_process_message(
-        &fix.relayer_2,
-        &message_id,
-        &message,
-        &fix.vision_contract,
-    );
+    let res2 =
+        fix.client
+            .try_process_message(&fix.relayer_2, &message_id, &message, &fix.vision_contract);
     assert_eq!(
         res2,
         Err(Ok(CrossChainError::AlreadyProcessed)),

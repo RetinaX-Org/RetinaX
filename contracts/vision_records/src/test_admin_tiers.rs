@@ -1,7 +1,7 @@
 extern crate std;
 
-use soroban_sdk::{testutils::Address as _, Address, Env};
 use retinax_common::admin_tiers::AdminTier;
+use soroban_sdk::{testutils::Address as _, Address, Env};
 
 use crate::{
     circuit_breaker::PauseScope, ContractError, VisionRecordsContract, VisionRecordsContractClient,

@@ -1,6 +1,14 @@
 # Contract Upgrade Playbook
 
-This playbook extends `docs/upgrade_procedures.md` with executable upgrade and migration workflows.
+Versioning rules and executable upgrade and migration workflows for deployed contracts.
+
+## Versioning and Authorization Rules
+
+- State structs are versioned (`StateV1`, `StateV2`).
+- New fields must have default migration values.
+- Fields are never removed without a migration.
+- Only the contract owner may authorize an upgrade. Unauthorized attempts must fail.
+- Upgrade tests live in [`test/upgrade/`](../../test/upgrade) and cover state migration, backward compatibility and authorization.
 
 ## 1. Upgrade Readiness Checklist
 

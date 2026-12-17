@@ -8,9 +8,9 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use super::*;
-use soroban_sdk::testutils::Address as _;
 use retinax_common::concurrency::FieldChange;
 use retinax_common::state_machine::{PrescriptionState, StateMachineError, TransitionContext};
+use soroban_sdk::testutils::Address as _;
 
 const TXN_MIN_TTL: u64 = 1;
 
@@ -294,7 +294,10 @@ fn versioned_update_with_stale_version_conflicts_and_reverts() {
             &fields,
         );
         assert!(
-            matches!(first, retinax_common::concurrency::UpdateOutcome::Applied(_)),
+            matches!(
+                first,
+                retinax_common::concurrency::UpdateOutcome::Applied(_)
+            ),
             "expected Applied, got {first:?}"
         );
 

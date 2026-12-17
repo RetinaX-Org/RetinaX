@@ -1,5 +1,5 @@
-use soroban_sdk::Env;
 use retinax_delegation::{DelegationContract, DelegationContractClient};
+use soroban_sdk::Env;
 
 #[test]
 fn test_init() {

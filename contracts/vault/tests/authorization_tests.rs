@@ -13,10 +13,7 @@
 extern crate std;
 
 use identity::{IdentityContract, IdentityContractClient};
-use soroban_sdk::{
-    testutils::{Address as _, Ledger as _},
-    Address, BytesN, Env, String, Vec,
-};
+use soroban_sdk::{testutils::Address as _, Address, BytesN, Env, String, Vec};
 use vault::{VaultContract, VaultContractClient, VaultError};
 
 fn setup_vault(env: &Env) -> (VaultContractClient<'_>, IdentityContractClient<'_>, Address) {

@@ -386,7 +386,7 @@ pub struct AuditEntry {
 
 ## Related Documentation
 
-- [RBAC Design](../governance.md#rbac)
+- [RBAC Design](../access-control-architecture.md#1-role-based-access-control-rbac)
 - [Audit Logging](../audit-logging.md)
-- [Data Retention](../data-portability.md#retention)
+- [Data Retention](../compliance/retention-policy.md)
 - [Security Audit Checklist](../security-audit-checklist.md)

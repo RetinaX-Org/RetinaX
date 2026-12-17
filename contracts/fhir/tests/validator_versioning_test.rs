@@ -1,8 +1,6 @@
 use fhir::types::{Gender, ObservationStatus};
 use fhir::{FhirContract, FhirContractClient};
-use soroban_sdk::{
-    symbol_short, testutils::Address as _, Address, Bytes, Env, Map, String, Symbol,
-};
+use soroban_sdk::{Env, String};
 
 #[test]
 fn test_validation_logic_on_versioned_data() {

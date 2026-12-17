@@ -526,5 +526,4 @@ All ancestors' usage counters are incremented, enabling top-down quota enforceme
 ## Related Documentation
 
 - [Rate Limiting](../security/rate-limiting.md)
-- [Cost Allocation](../operations.md#cost-allocation)
 - [Governance](../governance.md)

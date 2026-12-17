@@ -388,5 +388,5 @@ pub struct AllocationSummary {
 ## Related Documentation
 
 - [Governor DAO Integration](./governor.md)
-- [Multisig Pattern](../security.md#multisig)
+- [Multisig Pattern](../common-library.md#multisig)
 - [Governance](../governance.md)

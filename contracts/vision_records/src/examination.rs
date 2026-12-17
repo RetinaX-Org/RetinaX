@@ -7,13 +7,13 @@ use crate::rbac::{self, Permission};
 use crate::validation;
 use crate::{AccessLevel, RecordType, VisionRecordsContract};
 use alloc::string::ToString;
+use retinax_common::concurrency::{self, FieldChange, UpdateOutcome, VersionStamp};
+use retinax_common::lineage::{self, RelationshipKind};
+use retinax_common::state_machine::{
+    self, EntityKind, LifecycleState, TransitionContext, TransitionRecord, VisionRecordState,
+};
 use soroban_sdk::{
     contracttype, symbol_short, xdr::ToXdr, Address, Bytes, BytesN, Env, String, Symbol, Vec,
-};
-use teye_common::concurrency::{self, FieldChange, UpdateOutcome, VersionStamp};
-use teye_common::lineage::{self, RelationshipKind};
-use teye_common::state_machine::{
-    self, EntityKind, LifecycleState, TransitionContext, TransitionRecord, VisionRecordState,
 };
 
 const TTL_THRESHOLD: u32 = 5184000;
@@ -642,13 +642,8 @@ pub fn get_eye_examination(
     caller.require_auth();
     let record = VisionRecordsContract::get_record_raw(env, record_id)?;
 
-    let has_perm = has_examination_read_access(
-        env,
-        caller,
-        record_id,
-        &record.patient,
-        &record.provider,
-    );
+    let has_perm =
+        has_examination_read_access(env, caller, record_id, &record.patient, &record.provider);
 
     if !has_perm {
         return VisionRecordsContract::access_denied(
@@ -680,11 +675,7 @@ pub fn get_record_history(
     }
 
     let count_key = exam_history_count_key(record_id);
-    let count: u64 = env
-        .storage()
-        .persistent()
-        .get(&count_key)
-        .unwrap_or(0);
+    let count: u64 = env.storage().persistent().get(&count_key).unwrap_or(0);
     if count == 0 {
         return Err(ContractError::RecordNotFound);
     }
@@ -723,8 +714,7 @@ fn has_examination_read_access(
         return true;
     }
 
-    let access =
-        VisionRecordsContract::check_access(env.clone(), patient.clone(), caller.clone());
+    let access = VisionRecordsContract::check_access(env.clone(), patient.clone(), caller.clone());
     let record_access =
         VisionRecordsContract::check_record_access(env.clone(), record_id, caller.clone());
     access == AccessLevel::Read

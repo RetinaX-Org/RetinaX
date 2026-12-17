@@ -28,7 +28,7 @@ RetinaX strictly adhere to Stellar's native authentication (`soroban_auth`). Thi
 Here is how you can invoke the RetinaX across different tech stacks. You can find the full, runnable scripts in our `/examples` directory.
 
 * **JavaScript:** `example/js/invoke.js` (Backend/Node.js) and `example/js/freighter_auth.js` (Frontend/React/Vanilla).
-* **Python:** `example/python/webhook_listener.py` (Backend polling and automation).
+* **Python:** `example/python/event_poller.py` (Backend polling and automation).
 * **Rust:** `example/rust/src/main.rs` (Native cross-contract integrations).
 
 ---
@@ -43,4 +43,4 @@ RetinaX emit standard Soroban events when state changes occur. To build a third-
 3. Process the returned data and update your local database.
 4. Update your `startLedger` for the next cron cycle.
 
-👉 *See `example/python/webhook_listener.py` for a complete polling implementation.*
+👉 *See `example/python/event_poller.py` for a complete polling implementation.*

@@ -5,12 +5,12 @@
 //! Contract entry points in `lib.rs` delegate all prescription-specific logic
 //! to this module so it can be reasoned about (and tested) in isolation.
 
-use soroban_sdk::{contracttype, Address, Env, String, Vec};
 use retinax_common::concurrency::{self, FieldChange, UpdateOutcome, VersionStamp};
 use retinax_common::lineage::{self, RelationshipKind};
 use retinax_common::state_machine::{
     self, EntityKind, LifecycleState, TransitionContext, TransitionRecord,
 };
+use soroban_sdk::{contracttype, Address, Env, String, Vec};
 
 const TTL_THRESHOLD: u32 = 5_184_000;
 const TTL_EXTEND_TO: u32 = 10_368_000;

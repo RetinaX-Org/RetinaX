@@ -14,7 +14,7 @@ This directory contains comprehensive security documentation for the RetinaX pla
 | **[Security Audit Checklist](../security-audit-checklist.md)** | ✅ Complete | Auditors, Developers | Security review checklist |
 | **[Threat Model](../threat-model.md)** | ✅ Complete | Security Engineers | Systematic threat analysis |
 | **[Deployment Security](../deployment-security.md)** | ✅ Complete | DevOps, Operators | Secure deployment practices |
-| **[Incident Response Plan](../incident-response-plan.md)** | ✅ Complete | Security Team | Incident handling procedures |
+| **[Incident Response Plan](../runbook/incident-response.md)** | ✅ Complete | Security Team | Incident handling procedures |
 | **[Emergency Protocol](../emergency-protocol.md)** | ✅ Complete | Operators | Emergency access procedures |
 
 ## 🎯 Reading Order by Audience
@@ -36,7 +36,7 @@ This directory contains comprehensive security documentation for the RetinaX pla
 ### For System Operators
 1. [Overview](overview.md) - Security responsibilities
 2. [Deployment Security](../deployment-security.md) - Secure deployment
-3. [Incident Response Plan](../incident-response-plan.md) - Emergency procedures
+3. [Incident Response Plan](../runbook/incident-response.md) - Emergency procedures
 4. [Emergency Protocol](../emergency-protocol.md) - Emergency access
 5. [Rate Limiting & DoS Protection](rate-limiting.md) - Operational security
 
@@ -44,7 +44,7 @@ This directory contains comprehensive security documentation for the RetinaX pla
 1. [Overview](overview.md) - Security guarantees
 2. [Access Control Matrix](access-control-matrix.md) - Permission understanding
 3. [Contract Security Profiles](contract-profiles.md) - Risk assessment
-4. [Incident Response Plan](../incident-response-plan.md) - Incident procedures
+4. [Incident Response Plan](../runbook/incident-response.md) - Incident procedures
 
 ## 🔐 Security Principles
 
@@ -127,7 +127,7 @@ We offer rewards for responsible vulnerability disclosures:
 - [Testing Strategy](../testing-strategy.md) - Security testing methodology
 - [Compliance Documentation](../compliance/) - HIPAA and regulatory compliance
 - [API Documentation](../api/) - Secure API usage
-- [Deployment Guide](../deployment.md) - Secure deployment procedures
+- [Deployment Guide](../runbook/deployment.md) - Secure deployment procedures
 
 ## 📞 Security Contacts
 

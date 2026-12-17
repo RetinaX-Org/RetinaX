@@ -429,12 +429,10 @@ async fn generate_proof(
             "user must be a Stellar address",
         ));
     }
-    let resource_id = hex::decode(&request.resource_id).map_err(|_| {
-        ApiError::new(StatusCode::BAD_REQUEST, "resource_id must be hex")
-    })?;
-    let secret = hex::decode(&request.secret).map_err(|_| {
-        ApiError::new(StatusCode::BAD_REQUEST, "secret must be hex")
-    })?;
+    let resource_id = hex::decode(&request.resource_id)
+        .map_err(|_| ApiError::new(StatusCode::BAD_REQUEST, "resource_id must be hex"))?;
+    let secret = hex::decode(&request.secret)
+        .map_err(|_| ApiError::new(StatusCode::BAD_REQUEST, "secret must be hex"))?;
     if resource_id.len() != 32 || secret.len() != 32 {
         return Err(ApiError::new(
             StatusCode::BAD_REQUEST,

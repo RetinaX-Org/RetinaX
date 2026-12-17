@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used)]
 use audit::contract::{AuditContract, AuditContractClient};
-use soroban_sdk::{testutils::Address as _, Address, Env, Symbol};
+use soroban_sdk::{symbol_short, testutils::Address as _, Address, Env};
 
 #[test]
 fn test_create_segment_unauthenticated_fails() {
@@ -17,7 +17,7 @@ fn test_create_segment_unauthenticated_fails() {
     // Now clear auths so the next call has no authorization.
     env.set_auths(&[]);
 
-    let segment = Symbol::short("UNAUTH");
+    let segment = symbol_short!("UNAUTH");
     let result = client.try_create_segment(&segment);
     assert!(
         result.is_err(),

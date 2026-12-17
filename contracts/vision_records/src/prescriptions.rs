@@ -77,7 +77,10 @@ impl VisionRecordsContract {
             let client =
                 clinical_records::ClinicalRecordsContractClient::new(&env, &clinical_records);
             let contract_caller = env.current_contract_address();
-            return Ok(client.commit_add_prescription(&contract_caller, &rx_id));
+            return {
+                client.commit_add_prescription(&contract_caller, &rx_id);
+                Ok(())
+            };
         }
 
         // Retrieve preparation data

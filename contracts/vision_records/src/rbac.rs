@@ -1235,11 +1235,7 @@ pub fn evaluate_access_policies(
 
     // Backward-compatible default: if no ABAC policies are configured,
     // don't block otherwise valid consent/access grants.
-    if !found_policy {
-        return true;
-    }
-
-    false
+    !found_policy
 }
 
 /// Set a user's credential type. `caller` must hold `SystemAdmin`.

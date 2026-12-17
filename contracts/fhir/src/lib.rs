@@ -221,6 +221,7 @@ impl FhirContract {
     }
 
     /// Creates a FHIR Observation resource (metadata only).
+    #[allow(clippy::too_many_arguments)]
     pub fn create_observation(
         _env: Env,
         id: String,

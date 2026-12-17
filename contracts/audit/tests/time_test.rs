@@ -1,8 +1,9 @@
 #![allow(clippy::unwrap_used, unused_variables)]
 use audit::contract::{AuditContract, AuditContractClient};
 use soroban_sdk::{
+    symbol_short,
     testutils::{Address as _, Ledger},
-    Address, Env, Symbol,
+    Address, Env,
 };
 
 fn deploy() -> (Env, AuditContractClient<'static>, Address) {
@@ -18,11 +19,11 @@ fn deploy() -> (Env, AuditContractClient<'static>, Address) {
 #[test]
 fn test_entry_timestamp_and_ledger_advance() {
     let (env, client, admin) = deploy();
-    let segment = Symbol::short("TIME");
+    let segment = symbol_short!("TIME");
     client.create_segment(&segment);
-    let action = Symbol::short("ACT");
-    let target = Symbol::short("TGT");
-    let result_sym = Symbol::short("OK");
+    let action = symbol_short!("ACT");
+    let target = symbol_short!("TGT");
+    let result_sym = symbol_short!("OK");
 
     // First entry at T=1_700_000_000.
     env.ledger().set_timestamp(1_700_000_000);
@@ -40,11 +41,11 @@ fn test_entry_timestamp_and_ledger_advance() {
 #[test]
 fn test_sequence_numbers_increment_monotonically() {
     let (env, client, admin) = deploy();
-    let segment = Symbol::short("SEQ");
+    let segment = symbol_short!("SEQ");
     client.create_segment(&segment);
-    let action = Symbol::short("ACT");
-    let target = Symbol::short("TGT");
-    let result_sym = Symbol::short("OK");
+    let action = symbol_short!("ACT");
+    let target = symbol_short!("TGT");
+    let result_sym = symbol_short!("OK");
 
     env.ledger().set_timestamp(1_000);
     let seq1 = client.append_entry(&segment, &admin, &action, &target, &result_sym);
@@ -65,11 +66,11 @@ fn test_same_ledger_timestamp_allowed_for_multiple_entries() {
     // Multiple events in the same ledger slot share a timestamp — this is valid
     // and must NOT be rejected as out-of-order.
     let (env, client, admin) = deploy();
-    let segment = Symbol::short("SAME");
+    let segment = symbol_short!("SAME");
     client.create_segment(&segment);
-    let action = Symbol::short("A");
-    let target = Symbol::short("T");
-    let result_sym = Symbol::short("OK");
+    let action = symbol_short!("A");
+    let target = symbol_short!("T");
+    let result_sym = symbol_short!("OK");
 
     env.ledger().set_timestamp(5_000);
     client.append_entry(&segment, &admin, &action, &target, &result_sym);
@@ -84,11 +85,11 @@ fn test_same_ledger_timestamp_allowed_for_multiple_entries() {
 #[test]
 fn test_entry_count_increments_correctly() {
     let (env, client, admin) = deploy();
-    let segment = Symbol::short("CNT");
+    let segment = symbol_short!("CNT");
     client.create_segment(&segment);
-    let action = Symbol::short("A");
-    let target = Symbol::short("T");
-    let result_sym = Symbol::short("OK");
+    let action = symbol_short!("A");
+    let target = symbol_short!("T");
+    let result_sym = symbol_short!("OK");
 
     assert_eq!(client.get_entry_count(&segment), 0);
 
@@ -105,11 +106,11 @@ fn test_entry_count_increments_correctly() {
 fn test_paginated_retrieval_via_get_entries() {
     // Append 5 entries and verify full retrieval in one call.
     let (env, client, admin) = deploy();
-    let segment = Symbol::short("PAGE");
+    let segment = symbol_short!("PAGE");
     client.create_segment(&segment);
-    let action = Symbol::short("A");
-    let target = Symbol::short("T");
-    let result_sym = Symbol::short("OK");
+    let action = symbol_short!("A");
+    let target = symbol_short!("T");
+    let result_sym = symbol_short!("OK");
 
     for ts in [100u64, 200, 300, 400, 500] {
         env.ledger().set_timestamp(ts);

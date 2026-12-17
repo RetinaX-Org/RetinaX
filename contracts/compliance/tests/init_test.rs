@@ -16,7 +16,7 @@
 
 use compliance::access_control::{AccessControl, Role};
 use compliance::audit::{ComplianceAuditLog, SearchKey};
-use compliance::rules_engine::{Jurisdiction, OperationContext, RulesEngine};
+use compliance::rules_engine::{Jurisdiction, RulesEngine};
 use soroban_sdk::{testutils::Address as _, Address, Env};
 
 /// Mock compliance contract state to demonstrate initialization protection.
@@ -168,7 +168,7 @@ fn test_initialize_with_same_admin_twice_still_fails() {
 
 #[test]
 fn test_initialization_sets_correct_state() {
-    let (_env, mut state, admin) = setup_initialized();
+    let (_env, mut state, _admin) = setup_initialized();
 
     assert!(
         state.is_initialized(),
@@ -272,7 +272,7 @@ fn test_audit_log_creation_after_initialization() {
     let (_env, state, _admin) = setup_initialized();
 
     // Create audit log with the initialized key
-    let audit_key = state.get_audit_key().unwrap().clone();
+    let audit_key = *state.get_audit_key().unwrap();
     let search_key = SearchKey::from_bytes(&audit_key).unwrap();
     let mut audit_log = ComplianceAuditLog::new(search_key);
 

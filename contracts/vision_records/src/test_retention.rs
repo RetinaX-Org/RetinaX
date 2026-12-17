@@ -2,9 +2,7 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use super::{
-    ContractError, RecordType, Role, VisionRecordsContract, VisionRecordsContractClient,
-};
+use super::{ContractError, RecordType, Role, VisionRecordsContract, VisionRecordsContractClient};
 use soroban_sdk::{testutils::Address as _, testutils::Ledger as _, Address, Env, String, Vec};
 
 const VALID_HASH: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
@@ -67,10 +65,7 @@ fn test_admin_configures_retention_period_per_data_class() {
     let ctx = setup();
 
     // Default retention period should be 0 (indefinite)
-    assert_eq!(
-        ctx.client.get_retention_period(&RecordType::Examination),
-        0
-    );
+    assert_eq!(ctx.client.get_retention_period(&RecordType::Examination), 0);
     assert_eq!(
         ctx.client.get_retention_period(&RecordType::Prescription),
         0
@@ -80,16 +75,10 @@ fn test_admin_configures_retention_period_per_data_class() {
     let exam_retention = 2_592_000u64;
     let surgery_retention = 220_752_000u64;
 
-    ctx.client.set_retention_period(
-        &ctx.admin,
-        &RecordType::Examination,
-        &exam_retention,
-    );
-    ctx.client.set_retention_period(
-        &ctx.admin,
-        &RecordType::Surgery,
-        &surgery_retention,
-    );
+    ctx.client
+        .set_retention_period(&ctx.admin, &RecordType::Examination, &exam_retention);
+    ctx.client
+        .set_retention_period(&ctx.admin, &RecordType::Surgery, &surgery_retention);
 
     assert_eq!(
         ctx.client.get_retention_period(&RecordType::Examination),
@@ -106,15 +95,9 @@ fn test_admin_configures_retention_period_per_data_class() {
     );
 
     // Setting retention period back to 0 resets it to indefinite
-    ctx.client.set_retention_period(
-        &ctx.admin,
-        &RecordType::Examination,
-        &0,
-    );
-    assert_eq!(
-        ctx.client.get_retention_period(&RecordType::Examination),
-        0
-    );
+    ctx.client
+        .set_retention_period(&ctx.admin, &RecordType::Examination, &0);
+    assert_eq!(ctx.client.get_retention_period(&RecordType::Examination), 0);
 }
 
 #[test]
@@ -122,19 +105,15 @@ fn test_non_admin_cannot_set_retention_period() {
     let ctx = setup();
     let stranger = Address::generate(&ctx.env);
 
-    let res = ctx.client.try_set_retention_period(
-        &stranger,
-        &RecordType::Examination,
-        &86_400,
-    );
+    let res = ctx
+        .client
+        .try_set_retention_period(&stranger, &RecordType::Examination, &86_400);
     assert!(res.is_err());
     assert_eq!(res.unwrap_err(), Ok(ContractError::Unauthorized));
 
-    let res_patient = ctx.client.try_set_retention_period(
-        &ctx.patient,
-        &RecordType::Examination,
-        &86_400,
-    );
+    let res_patient =
+        ctx.client
+            .try_set_retention_period(&ctx.patient, &RecordType::Examination, &86_400);
     assert!(res_patient.is_err());
     assert_eq!(res_patient.unwrap_err(), Ok(ContractError::Unauthorized));
 }
@@ -144,11 +123,8 @@ fn test_record_creation_inherits_configured_retention_horizon() {
     let ctx = setup();
     let retention_seconds = 7 * 86_400u64; // 7 days
 
-    ctx.client.set_retention_period(
-        &ctx.admin,
-        &RecordType::Examination,
-        &retention_seconds,
-    );
+    ctx.client
+        .set_retention_period(&ctx.admin, &RecordType::Examination, &retention_seconds);
 
     let now = 1_000_000u64;
     ctx.env.ledger().set_timestamp(now);
@@ -169,11 +145,8 @@ fn test_active_record_accessible_before_expiry() {
     let ctx = setup();
     let retention_seconds = 1000u64;
 
-    ctx.client.set_retention_period(
-        &ctx.admin,
-        &RecordType::Examination,
-        &retention_seconds,
-    );
+    ctx.client
+        .set_retention_period(&ctx.admin, &RecordType::Examination, &retention_seconds);
 
     let start_time = 10_000u64;
     ctx.env.ledger().set_timestamp(start_time);
@@ -191,7 +164,7 @@ fn test_active_record_accessible_before_expiry() {
 
     // Listed in patient records
     let patient_records = ctx.client.get_patient_records(&ctx.patient);
-    assert!(patient_records.contains(&rec_id));
+    assert!(patient_records.contains(rec_id));
 }
 
 #[test]
@@ -199,18 +172,17 @@ fn test_record_becomes_inaccessible_once_expired() {
     let ctx = setup();
     let retention_seconds = 3600u64; // 1 hour
 
-    ctx.client.set_retention_period(
-        &ctx.admin,
-        &RecordType::Prescription,
-        &retention_seconds,
-    );
+    ctx.client
+        .set_retention_period(&ctx.admin, &RecordType::Prescription, &retention_seconds);
 
     let start_time = 1_000_000u64;
     ctx.env.ledger().set_timestamp(start_time);
     let rec_id = add_record(&ctx, RecordType::Prescription);
 
     // Advance time past retain_until (e.g. 1 hour + 1 second)
-    ctx.env.ledger().set_timestamp(start_time + retention_seconds + 1);
+    ctx.env
+        .ledger()
+        .set_timestamp(start_time + retention_seconds + 1);
 
     // Reading record returns RecordExpired for patient
     let res_patient = ctx.client.try_get_record(&ctx.patient, &rec_id);
@@ -229,7 +201,7 @@ fn test_record_becomes_inaccessible_once_expired() {
 
     // Automatically excluded from get_patient_records query
     let patient_records = ctx.client.get_patient_records(&ctx.patient);
-    assert!(!patient_records.contains(&rec_id));
+    assert!(!patient_records.contains(rec_id));
 
     // Automatically excluded from get_records_by_ids query
     let mut query_ids = Vec::new(&ctx.env);
@@ -243,11 +215,8 @@ fn test_purge_expired_record_lifecycle_and_cleanup() {
     let ctx = setup();
     let retention_seconds = 600u64;
 
-    ctx.client.set_retention_period(
-        &ctx.admin,
-        &RecordType::LabResult,
-        &retention_seconds,
-    );
+    ctx.client
+        .set_retention_period(&ctx.admin, &RecordType::LabResult, &retention_seconds);
 
     let start_time = 50_000u64;
     ctx.env.ledger().set_timestamp(start_time);
@@ -255,11 +224,19 @@ fn test_purge_expired_record_lifecycle_and_cleanup() {
 
     // 1. Purge before expiry must fail (returns false) and preserve data
     let purged_early = ctx.client.purge_expired_record(&rec_id);
-    assert!(!purged_early, "Record must not be purged before retention period ends");
-    assert!(ctx.client.get_patient_records(&ctx.patient).contains(&rec_id));
+    assert!(
+        !purged_early,
+        "Record must not be purged before retention period ends"
+    );
+    assert!(ctx
+        .client
+        .get_patient_records(&ctx.patient)
+        .contains(rec_id));
 
     // 2. Advance time past expiry
-    ctx.env.ledger().set_timestamp(start_time + retention_seconds + 10);
+    ctx.env
+        .ledger()
+        .set_timestamp(start_time + retention_seconds + 10);
 
     // 3. Purge after expiry must succeed (returns true)
     let purged = ctx.client.purge_expired_record(&rec_id);
@@ -277,7 +254,10 @@ fn test_purge_expired_record_lifecycle_and_cleanup() {
     );
 
     // Patient records list is updated
-    assert!(!ctx.client.get_patient_records(&ctx.patient).contains(&rec_id));
+    assert!(!ctx
+        .client
+        .get_patient_records(&ctx.patient)
+        .contains(rec_id));
 }
 
 #[test]
@@ -285,11 +265,8 @@ fn test_purge_expired_records_batch() {
     let ctx = setup();
     let retention_seconds = 500u64;
 
-    ctx.client.set_retention_period(
-        &ctx.admin,
-        &RecordType::Examination,
-        &retention_seconds,
-    );
+    ctx.client
+        .set_retention_period(&ctx.admin, &RecordType::Examination, &retention_seconds);
 
     let start_time = 100_000u64;
     ctx.env.ledger().set_timestamp(start_time);
@@ -301,7 +278,9 @@ fn test_purge_expired_records_batch() {
     let rec_permanent = add_record(&ctx, RecordType::Diagnosis);
 
     // Advance time past expiration for Examination records
-    ctx.env.ledger().set_timestamp(start_time + retention_seconds + 50);
+    ctx.env
+        .ledger()
+        .set_timestamp(start_time + retention_seconds + 50);
 
     let mut batch_ids = Vec::new(&ctx.env);
     batch_ids.push_back(rec1);

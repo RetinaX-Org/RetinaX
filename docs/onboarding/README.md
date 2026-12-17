@@ -9,7 +9,7 @@ This onboarding guide is a practical path from first clone to first merged PR.
 - [Good first issue selection guide](good-first-issues.md)
 - [First contribution walkthrough](first-contribution.md)
 - [Makefile command reference](makefile-reference.md)
-- [Glossary](glossary.md)
+- [Glossary](../GLOSSARY.md)
 
 ## Prerequisites
 

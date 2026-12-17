@@ -289,7 +289,8 @@ fn test_funds_never_locked_forever_when_counterparty_goes_silent() {
 
     // 3. Counterparty never responds or submits proofs. Dispute window passes.
     let dispute_window = client.get_dispute_window();
-    env.ledger().set_timestamp(env.ledger().timestamp() + dispute_window + 1);
+    env.ledger()
+        .set_timestamp(env.ledger().timestamp() + dispute_window + 1);
 
     // 4. Patient invokes settle: channel closes without counterparty participation!
     client.settle(&channel_id);

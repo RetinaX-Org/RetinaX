@@ -287,7 +287,7 @@ This document provides security analysis for each contract in the RetinaX platfo
 
 - [Security Audit Checklist](../security-audit-checklist.md)
 - [Threat Model](../threat-model.md)
-- [Incident Response Plan](../incident-response-plan.md)
+- [Incident Response Plan](../runbook/incident-response.md)
 - [Access Control Matrix](access-control-matrix.md)
 
 ---

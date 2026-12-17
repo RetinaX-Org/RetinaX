@@ -153,7 +153,7 @@ fn test_configure_vault_validation_matrix() {
     // The identity contract is single-owner, so this reuses `owner` rather
     // than initializing it a second time.
     assert_eq!(
-        vault.try_configure_vault(&owner, &2, &6, &3, &3600, &data_ref, &seed),
+        vault.try_configure_vault(&owner, &2, &6, &3, &3600, &data_ref, &seed, &None),
         Err(Ok(VaultError::InvalidConfig))
     );
 }

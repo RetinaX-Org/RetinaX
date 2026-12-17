@@ -44,27 +44,6 @@ fn compliant_ctx(timestamp: u64) -> OperationContext {
     }
 }
 
-/// Create a non-compliant operation context (missing consent).
-fn non_compliant_ctx(timestamp: u64) -> OperationContext {
-    OperationContext {
-        actor: "dr_smith".into(),
-        actor_role: "clinician".into(),
-        action: "record.read".into(),
-        target: "patient:42".into(),
-        timestamp,
-        has_consent: false,
-        sensitivity: 3,
-        jurisdiction: Jurisdiction::US,
-        record_count: 1,
-        purpose: "treatment".into(),
-        metadata: {
-            let mut m = HashMap::new();
-            m.insert("encrypted".into(), "true".into());
-            m
-        },
-    }
-}
-
 /// Create a versioned rules engine that tracks rule versions.
 struct VersionedRulesEngine {
     engine: RulesEngine,
@@ -92,26 +71,9 @@ impl VersionedRulesEngine {
         self.current_version += 1;
     }
 
-    /// Get the version of a specific rule.
-    fn get_rule_version(&self, rule_id: &str) -> Option<u32> {
-        self.rule_versions.get(rule_id).copied()
-    }
-
     /// Evaluate an operation.
     fn evaluate(&mut self, ctx: &OperationContext) -> ComplianceVerdict {
         self.engine.evaluate(ctx)
-    }
-
-    /// Generate a report.
-    fn generate_report(
-        &self,
-        period_start: u64,
-        period_end: u64,
-        now: u64,
-        jurisdiction: Jurisdiction,
-    ) -> compliance::rules_engine::ComplianceReport {
-        self.engine
-            .generate_report(period_start, period_end, now, jurisdiction)
     }
 }
 
@@ -159,7 +121,7 @@ fn historical_compliance_logs_remain_valid_after_rule_upgrade() {
         severity: Severity::Critical,
         remediation: "Obtain patient consent and ensure encryption".into(),
         evaluate: Box::new(move |ctx| {
-            ctx.has_consent && ctx.metadata.get("encrypted").map_or(false, |v| v == "true")
+            ctx.has_consent && ctx.metadata.get("encrypted").is_some_and(|v| v == "true")
         }),
     });
 
@@ -198,7 +160,7 @@ fn historical_violations_remain_unchanged_after_rule_relaxation() {
         jurisdictions: vec![Jurisdiction::US],
         severity: Severity::Critical,
         remediation: "Enable encryption".into(),
-        evaluate: Box::new(|ctx| ctx.metadata.get("encrypted").map_or(false, |v| v == "true")),
+        evaluate: Box::new(|ctx| ctx.metadata.get("encrypted").is_some_and(|v| v == "true")),
     });
 
     // Record a non-compliant operation (missing encryption)
@@ -233,7 +195,7 @@ fn historical_violations_remain_unchanged_after_rule_relaxation() {
             if ctx.sensitivity < 2 {
                 true // Non-sensitive data doesn't need encryption
             } else {
-                ctx.metadata.get("encrypted").map_or(false, |v| v == "true")
+                ctx.metadata.get("encrypted").is_some_and(|v| v == "true")
             }
         }),
     });
@@ -300,13 +262,13 @@ fn new_rules_only_apply_to_future_transactions() {
             jurisdictions: vec![Jurisdiction::US],
             severity: Severity::Critical,
             remediation: "Obtain consent with proper metadata".into(),
-            evaluate: Box::new(|ctx| ctx.has_consent && ctx.metadata.get("lawful_basis").is_some()),
+            evaluate: Box::new(|ctx| ctx.has_consent && ctx.metadata.contains_key("lawful_basis")),
         },
         2,
     );
 
     // Grace period: Transactions before timestamp 2000 use v1 rules
-    let grace_period_end = 2000;
+    let _grace_period_end = 2000;
 
     // Transaction during grace period (should use v1 rules)
     let grace_period_transaction = compliant_ctx(1500);
@@ -369,7 +331,7 @@ fn grace_period_prevents_retroactive_rule_application() {
                 // New transactions must meet requirement
                 ctx.metadata
                     .get("new_requirement")
-                    .map_or(false, |v| v == "true")
+                    .is_some_and(|v| v == "true")
             }
         }),
     });
@@ -431,7 +393,7 @@ fn multiple_rule_upgrades_with_staggered_grace_periods() {
             } else {
                 ctx.metadata
                     .get("delayed_1000")
-                    .map_or(false, |v| v == "true")
+                    .is_some_and(|v| v == "true")
             }
         }),
     });
@@ -449,7 +411,7 @@ fn multiple_rule_upgrades_with_staggered_grace_periods() {
             } else {
                 ctx.metadata
                     .get("delayed_2000")
-                    .map_or(false, |v| v == "true")
+                    .is_some_and(|v| v == "true")
             }
         }),
     });
@@ -545,7 +507,7 @@ fn rule_update_is_atomic() {
             jurisdictions: vec![Jurisdiction::US],
             severity: Severity::Critical,
             remediation: "Fix".into(),
-            evaluate: Box::new(|ctx| ctx.metadata.get("atomic").is_some()),
+            evaluate: Box::new(|ctx| ctx.metadata.contains_key("atomic")),
         });
 
         eng.register_rule(ComplianceRule {
@@ -564,7 +526,7 @@ fn rule_update_is_atomic() {
 
     // Verify all rules are active
     let mut eng = engine.lock().unwrap();
-    let mut ctx = compliant_ctx(1000);
+    let ctx = compliant_ctx(1000);
     let verdict = eng.evaluate(&ctx);
 
     // Should have violations for ATOMIC-002 (missing metadata)
@@ -608,7 +570,7 @@ fn concurrent_rule_updates_maintain_consistency() {
             jurisdictions: vec![Jurisdiction::US],
             severity: Severity::Critical,
             remediation: "Enable encryption".into(),
-            evaluate: Box::new(|ctx| ctx.metadata.get("encrypted").map_or(false, |v| v == "true")),
+            evaluate: Box::new(|ctx| ctx.metadata.get("encrypted").is_some_and(|v| v == "true")),
         });
     });
 
@@ -624,7 +586,7 @@ fn concurrent_rule_updates_maintain_consistency() {
             evaluate: Box::new(|ctx| {
                 ctx.metadata
                     .get("audit_logged")
-                    .map_or(false, |v| v == "true")
+                    .is_some_and(|v| v == "true")
             }),
         });
     });
@@ -690,7 +652,7 @@ fn rule_rollback_maintains_historical_integrity() {
         jurisdictions: vec![Jurisdiction::US],
         severity: Severity::Critical,
         remediation: "Fix".into(),
-        evaluate: Box::new(|ctx| ctx.metadata.get("strict").map_or(false, |v| v == "true")),
+        evaluate: Box::new(|ctx| ctx.metadata.get("strict").is_some_and(|v| v == "true")),
     });
 
     // Record transaction under stricter rules
@@ -1043,7 +1005,7 @@ fn rule_upgrade_with_multiple_jurisdictions() {
         jurisdictions: vec![Jurisdiction::EU],
         severity: Severity::Critical,
         remediation: "Fix".into(),
-        evaluate: Box::new(|ctx| ctx.metadata.get("gdpr_compliant").is_some()),
+        evaluate: Box::new(|ctx| ctx.metadata.contains_key("gdpr_compliant")),
     });
 
     // Record US transaction
@@ -1064,7 +1026,7 @@ fn rule_upgrade_with_multiple_jurisdictions() {
         jurisdictions: vec![Jurisdiction::Both],
         severity: Severity::Critical,
         remediation: "Fix".into(),
-        evaluate: Box::new(|ctx| ctx.has_consent && ctx.metadata.get("gdpr_compliant").is_some()),
+        evaluate: Box::new(|ctx| ctx.has_consent && ctx.metadata.contains_key("gdpr_compliant")),
     });
 
     // Re-evaluate historical transactions

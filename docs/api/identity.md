@@ -794,7 +794,7 @@ Contract errors associated with Zero-Knowledge (ZK) credential verification oper
 ## Related Documentation
 
 - [DID Resolution](../did-resolution.md)
-- [ZK Verifier Integration Guide](../ZK_INTEGRATION.md)
+- [ZK Verifier Integration Guide](../zk-integration-guide.md)
 - [ZK Architecture](../zk-architecture.md)
 - [Access Control Architecture](../access-control-architecture.md)
 - [Emergency Protocol](../emergency-protocol.md)

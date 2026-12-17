@@ -60,7 +60,6 @@ lib.rs (CommonError, re-exports)
   ├─ concurrency (Soroban-specific concurrent access)
   │  └─ vector_clock (causal ordering)
   │      └─ conflict_resolver (merge strategies)
-  │          └─ operational_transform (OT rewriting)
   │
   ├─ migration (contract upgrade framework)
   │  └─ versioned_storage (lazy-migration wrapper)
@@ -1394,6 +1393,6 @@ fn propose_and_execute_rate_change(
 ## Related Documentation
 
 - [Governance](governance.md) — Uses admin_tiers, multisig
-- [Security](security.md) — Uses reentrancy_guard, rate_limit, pausable
+- [Security](security/overview.md) — Uses reentrancy_guard, rate_limit, pausable
 - [Storage Conventions](storage-key-conventions.md) — TTL, key naming
 - [Architecture](architecture.md) — Module dependencies overview

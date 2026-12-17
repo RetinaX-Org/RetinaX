@@ -137,11 +137,7 @@ fn breach_notification_rule() -> ComplianceRule {
             }
 
             // Data export operations on PHI.
-            if ctx.action.contains("export") && ctx.sensitivity >= 2 {
-                return false;
-            }
-
-            true
+            !(ctx.action.contains("export") && ctx.sensitivity >= 2)
         }),
     }
 }
@@ -215,10 +211,7 @@ fn retention_rule() -> ComplianceRule {
                 .into(),
         evaluate: Box::new(|ctx: &OperationContext| {
             // Block deletion of audit records.
-            if ctx.action.contains("audit") && ctx.action.contains("delete") {
-                return false;
-            }
-            true
+            !(ctx.action.contains("audit") && ctx.action.contains("delete"))
         }),
     }
 }

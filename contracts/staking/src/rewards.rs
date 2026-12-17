@@ -204,7 +204,6 @@ mod proptests {
     extern crate std;
     use super::*;
     use proptest::prelude::*;
-    use std::vec::Vec;
 
     proptest! {
         /// Property: Rounding down never creates funds across many small stakes.

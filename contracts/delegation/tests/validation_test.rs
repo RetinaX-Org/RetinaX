@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use soroban_sdk::{testutils::Address as _, Address, Bytes, BytesN, Env};
 use retinax_delegation::{task_queue::TaskStatus, DelegationContract, DelegationContractClient};
+use soroban_sdk::{testutils::Address as _, Address, Bytes, BytesN, Env};
 
 fn setup() -> (Env, DelegationContractClient<'static>) {
     let env = Env::default();

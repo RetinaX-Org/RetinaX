@@ -34,7 +34,7 @@ sequenceDiagram
 
 - **Curve**: **BN254** (also known as Alt-BN128). This curve is efficient for pairing-friendly operations on-chain.
 - **Proof System**: **Groth16**. Chosen for its small proof size (constant 3 points) and extremely fast verification time.
-- **Hashing**: **Poseidon**. A ZK-friendly hash function used for committing to public inputs.
+- **Hashing**: **Poseidon** over the BN254 scalar field. A ZK-friendly hash function used for committing to public inputs without adding excessive R1CS constraints.
 
 ## Proof Lifecycle
 

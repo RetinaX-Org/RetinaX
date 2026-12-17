@@ -115,14 +115,9 @@ fn test_rejected_entry_not_appended_to_log() {
     let _ = log.append(500, "b", "write", "r:2", "ok"); // must fail
 
     // Only the first entry should exist.
-    assert_eq!(
-        log.get_entry(1).is_ok(),
-        true,
-        "first entry must still exist"
-    );
-    assert_eq!(
-        log.get_entry(2).is_ok(),
-        false,
+    assert!(log.get_entry(1).is_ok(), "first entry must still exist");
+    assert!(
+        !log.get_entry(2).is_ok(),
         "rejected entry must not be stored"
     );
 }
@@ -177,6 +172,6 @@ fn test_rejection_in_the_middle_of_sequence() {
         "timestamp in the past must be rejected even mid-sequence"
     );
     // Log should still have exactly 5 entries.
-    assert_eq!(log.get_entry(5).is_ok(), true);
-    assert_eq!(log.get_entry(6).is_ok(), false);
+    assert!(log.get_entry(5).is_ok());
+    assert!(!log.get_entry(6).is_ok());
 }
