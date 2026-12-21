@@ -2,6 +2,8 @@
 
 This guide demonstrates how to integrate RetinaX contracts into Python applications using the stellar-sdk.
 
+> **Status (partial):** this repo now includes a small installable Python package at `sdk/python/` (`retinax-sdk`) exposing `RetinaXSDK` for the common `vision_records` flows (register, add record, grant/revoke access, read). The lower-level snippets below remain useful as reference when extending the client.
+
 ## Prerequisites
 
 - **Python**: Version 3.8 or higher
@@ -12,6 +14,29 @@ This guide demonstrates how to integrate RetinaX contracts into Python applicati
 
 ```bash
 pip install "stellar-sdk>=13.0.0" python-dotenv requests
+```
+
+To use the in-repo package (partial):
+
+```bash
+pip install -e ./sdk/python
+```
+
+```python
+from stellar_sdk import Keypair
+from retinax import RetinaXSDK
+
+sdk = RetinaXSDK.for_network(
+    "testnet",
+    contract_id="C...VISION_RECORDS_CONTRACT_ID...",
+    signer=Keypair.from_secret("S..."),
+)
+record_id = sdk.add_record(
+    patient="G...PATIENT...",
+    provider=sdk.signer.public_key,
+    record_type="Examination",
+    data_hash="deadbeef",
+)
 ```
 
 ### Environment Setup

@@ -2,6 +2,11 @@
 
 ### Features
 
+* **tooling:** add a partial `scripts/retinax` operator CLI for deploy status, pause/resume, access-control role assignment, and audit export; document it in the access-control runbook ([#643](https://github.com/RetinaX-Org/RetinaX/issues/643)).
+* **sdk:** add a partial Python package at `sdk/python/` (`retinax-sdk`, `RetinaXSDK`) covering register/add-record/grant/revoke/read flows ([#642](https://github.com/RetinaX-Org/RetinaX/issues/642)).
+* **sdk:** add a partial TypeScript package at `sdk/js/` (`@retinax/sdk`) covering register/add-record/grant/revoke/read flows ([#641](https://github.com/RetinaX-Org/RetinaX/issues/641)).
+* **monitoring:** add a Soroban RPC Prometheus exporter and wire it into the monitor docker-compose stack to provide `contract_transaction_errors_total` / `contract_rpc_latency_seconds` for existing alerts ([#653](https://github.com/RetinaX-Org/RetinaX/issues/653)).
+
 * **state_channel:** verify Ed25519 signatures of both parties on `cooperative_close` and `rebalance`, and of the closer on `submit_fraud_proof`, over one canonical message (`signing_message`); channels now store both public keys, rebalances bump the nonce and closes reject stale nonces. **Breaking:** `open_channel`, `open_channel_with_timeout` and `open_multi_hop` take `patient_key` and `provider_key`; the tests that pinned the unverified behaviour are flipped ([#603](https://github.com/RetinaX-Org/RetinaX/issues/603)).
 * **key_manager:** add `KeyPolicy::max_age`, `get_overdue_keys`, `set_key_age_strict`/`is_key_age_strict` and `ContractError::KeyOverdue`; overdue keys emit `KEY_OVRD` on use and are refused in strict mode. **Breaking:** `KeyPolicy` has a new `max_age` field ([#600](https://github.com/RetinaX-Org/RetinaX/issues/600)).
 * **common, vision_records, access_control:** add a shared admin-gated `common::upgrade::upgrade_contract` and an `upgrade` entry point on `vision_records` and `access_control` that keeps state and emits `UPGRADE`; ADR-0004 and the upgrade runbook now route production upgrades through the timelock ([#597](https://github.com/RetinaX-Org/RetinaX/issues/597)).

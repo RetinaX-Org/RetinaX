@@ -68,6 +68,23 @@ soroban contract invoke \
   --<arg> <value>
 ```
 
+For common operator flows, the repo also ships a partial wrapper CLI at `scripts/retinax` (no extra dependencies). It reads contract IDs from `deployments/<network>_<contract>.json` (produced by `scripts/deploy.sh`).
+
+```bash
+# show deployed contract IDs
+scripts/retinax status --network testnet
+
+# pause/resume vision_records circuit breaker (prompts for confirmation on mainnet)
+scripts/retinax pause --network testnet --contract vision_records --scope global
+scripts/retinax resume --network testnet --contract vision_records --scope global
+
+# assign an access_control role
+scripts/retinax grant-role --network testnet --user <G...USER> --role Optometrist --expires-at 0
+
+# export a subject audit trail from vision_records
+scripts/retinax audit-export --network testnet --subject <G...PATIENT> --out audit.json
+```
+
 - The signing identity (`--source`) must be the address passed in the `caller` argument, because every mutating function calls `require_auth()` on it.
 - Enum arguments are written with the variant name (`--role Optometrist`, `--permission WriteRecord`). The on-chain discriminants are listed in §2.1 and §2.2 for cross-referencing logs and indexers.
 - Vector arguments (`--permissions`) are written as a JSON array of variant names. If the installed CLI build rejects the array form, issue the call through the JSON-RPC `simulateTransaction` endpoint instead.

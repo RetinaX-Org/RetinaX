@@ -1,0 +1,228 @@
+#!/usr/bin/env bash
+# RetinaX operator CLI (partial): wraps common Soroban contract invocations.
+# Reads contract IDs from deployment JSON files produced by scripts/deploy.sh.
+#
+# Usage:
+#   scripts/retinax <command> [options]
+#
+# Commands:
+#   status     Show deployed contract IDs for a network
+#   pause      Pause a contract (vision_records circuit breaker)
+#   resume     Resume/unpause a contract (vision_records circuit breaker)
+#   grant-role Assign a role in access_control
+#   audit-export  Export audit entries for a subject from vision_records
+#
+# Global options:
+#   --network <name>     Network (local|testnet|futurenet|mainnet). Default: testnet
+#   --source <identity>  Soroban identity/source. Default: $RETINAX_SOURCE or default
+#   --deployments <dir>  Deployment dir. Default: ./deployments
+#   --yes                Skip confirmation for state-changing mainnet operations
+#   -h, --help           Show help
+
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+NETWORK="testnet"
+SOURCE="${RETINAX_SOURCE:-default}"
+DEPLOYMENTS_DIR="$ROOT_DIR/deployments"
+ASSUME_YES=0
+
+usage() {
+  sed -n '2,30p' "$0"
+}
+
+die() { echo "ERROR: $*" >&2; exit 1; }
+
+confirm_mainnet() {
+  local action="$1"
+  if [ "$NETWORK" != "mainnet" ]; then
+    return 0
+  fi
+  if [ "$ASSUME_YES" -eq 1 ]; then
+    return 0
+  fi
+  echo "About to perform '$action' on MAINNET (network=$NETWORK)." >&2
+  echo "This is a state-changing operation." >&2
+  read -r -p "Type 'mainnet' to continue: " answer
+  if [ "$answer" != "mainnet" ]; then
+    die "aborted by operator"
+  fi
+}
+
+resolve_cli() {
+  if [ -n "${RETINAX_CLI:-}" ]; then
+    echo "$RETINAX_CLI"
+  elif command -v stellar >/dev/null 2>&1; then
+    echo "stellar"
+  elif command -v soroban >/dev/null 2>&1; then
+    echo "soroban"
+  else
+    die "neither stellar nor soroban CLI is installed"
+  fi
+}
+
+contract_id_for() {
+  local name="$1"
+  local file="$DEPLOYMENTS_DIR/${NETWORK}_${name}.json"
+  [ -f "$file" ] || die "deployment summary not found: $file (run scripts/deploy.sh or set --deployments)"
+  # minimal JSON extraction without jq dependency
+  local id
+  id=$(grep -oE '"contract_id"[[:space:]]*:[[:space:]]*"[^"]+"' "$file" | head -n1 | sed -E 's/.*"contract_id"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/')
+  [ -n "$id" ] || die "contract_id missing in $file"
+  printf '%s' "$id"
+}
+
+invoke() {
+  local id="$1"; shift
+  local cli
+  cli=$(resolve_cli)
+  "$cli" contract invoke --id "$id" --source "$SOURCE" --network "$NETWORK" -- "$@"
+}
+
+cmd_status() {
+  echo "RetinaX deployments (network=$NETWORK, dir=$DEPLOYMENTS_DIR)"
+  local found=0
+  for f in "$DEPLOYMENTS_DIR"/${NETWORK}_*.json; do
+    [ -e "$f" ] || continue
+    found=1
+    local name id
+    name=$(basename "$f" .json | sed "s/^${NETWORK}_//")
+    id=$(grep -oE '"contract_id"[[:space:]]*:[[:space:]]*"[^"]+"' "$f" | head -n1 | sed -E 's/.*"contract_id"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/')
+    printf "%-20s %s\n" "$name" "$id"
+  done
+  if [ "$found" -eq 0 ]; then
+    die "no deployment files found for network '$NETWORK' in $DEPLOYMENTS_DIR"
+  fi
+}
+
+cmd_pause() {
+  local contract="vision_records"
+  local scope="global"
+  local function_name=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --contract) contract="$2"; shift 2;;
+      --scope) scope="$2"; shift 2;;
+      --function) function_name="$2"; shift 2;;
+      *) die "unknown pause option: $1";;
+    esac
+  done
+  confirm_mainnet "pause $contract ($scope)"
+  local id; id=$(contract_id_for "$contract")
+  echo "Pausing $contract ($id) scope=$scope on $NETWORK..." >&2
+  case "$scope" in
+    global)
+      invoke "$id" pause --caller "$(resolve_cli_identity)" --scope '{"Global":[]}' 2>/dev/null || \
+        invoke "$id" pause_contract --caller "$(resolve_cli_identity)" --scope '{"Global":[]}' ;;
+    function)
+      [ -n "$function_name" ] || die "--function required when --scope function"
+      # Soroban enum Symbol variant: {"Function":["<symbol>"]}
+      invoke "$id" pause --caller "$(resolve_cli_identity)" --scope "{\"Function\":[\"$function_name\"]}" ;;
+    *) die "unknown scope: $scope (use global|function)";;
+  esac
+  echo "Pause requested." >&2
+}
+
+cmd_resume() {
+  local contract="vision_records"
+  local scope="global"
+  local function_name=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --contract) contract="$2"; shift 2;;
+      --scope) scope="$2"; shift 2;;
+      --function) function_name="$2"; shift 2;;
+      *) die "unknown resume option: $1";;
+    esac
+  done
+  confirm_mainnet "resume $contract ($scope)"
+  local id; id=$(contract_id_for "$contract")
+  echo "Resuming $contract ($id) scope=$scope on $NETWORK..." >&2
+  case "$scope" in
+    global)
+      invoke "$id" resume --caller "$(resolve_cli_identity)" --scope '{"Global":[]}' 2>/dev/null || \
+        invoke "$id" resume_contract --caller "$(resolve_cli_identity)" --scope '{"Global":[]}' ;;
+    function)
+      [ -n "$function_name" ] || die "--function required when --scope function"
+      invoke "$id" resume --caller "$(resolve_cli_identity)" --scope "{\"Function\":[\"$function_name\"]}" ;;
+    *) die "unknown scope: $scope (use global|function)";;
+  esac
+  echo "Resume requested." >&2
+}
+
+resolve_cli_identity() {
+  local cli
+  cli=$(resolve_cli)
+  "$cli" keys address "$SOURCE" 2>/dev/null || die "could not resolve address for source '$SOURCE'"
+}
+
+cmd_grant_role() {
+  local user="" role="" expires_at="0"
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --user) user="$2"; shift 2;;
+      --role) role="$2"; shift 2;;
+      --expires-at) expires_at="$2"; shift 2;;
+      *) die "unknown grant-role option: $1";;
+    esac
+  done
+  [ -n "$user" ] || die "--user is required"
+  [ -n "$role" ] || die "--role is required (None|Patient|Staff|Optometrist|Ophthalmologist|Admin)"
+  confirm_mainnet "grant-role $role to $user"
+  local id; id=$(contract_id_for "access_control")
+  local caller; caller=$(resolve_cli_identity)
+  echo "Granting role $role to $user via access_control ($id)..." >&2
+  invoke "$id" assign_role --caller "$caller" --user "$user" --role "$role" --expires_at "$expires_at"
+  echo "Role assigned. Verify with:" >&2
+  echo "  $(resolve_cli) contract invoke --id $id --network $NETWORK -- get_role --user $user" >&2
+}
+
+cmd_audit_export() {
+  local subject="" out=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --subject) subject="$2"; shift 2;;
+      --out) out="$2"; shift 2;;
+      *) die "unknown audit-export option: $1";;
+    esac
+  done
+  [ -n "$subject" ] || die "--subject (patient address) is required"
+  local id; id=$(contract_id_for "vision_records")
+  local caller; caller=$(resolve_cli_identity)
+  echo "Exporting audit trail for $subject from vision_records ($id)..." >&2
+  local result
+  result=$(invoke "$id" audit_trail_for_subject --caller "$caller" --subject "$subject")
+  if [ -n "$out" ]; then
+    printf '%s\n' "$result" > "$out"
+    echo "Wrote audit export to $out" >&2
+  else
+    printf '%s\n' "$result"
+  fi
+}
+
+# ---- arg parsing ----
+if [ $# -lt 1 ]; then usage; exit 1; fi
+CMD="$1"; shift
+
+# global options can appear before or after command; handle simple case
+ARGS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --network) NETWORK="$2"; shift 2;;
+    --source) SOURCE="$2"; shift 2;;
+    --deployments) DEPLOYMENTS_DIR="$2"; shift 2;;
+    --yes) ASSUME_YES=1; shift;;
+    -h|--help) usage; exit 0;;
+    *) ARGS+=("$1"); shift;;
+  esac
+done
+
+case "$CMD" in
+  status) cmd_status "${ARGS[@]:-}";;
+  pause) cmd_pause "${ARGS[@]:-}";;
+  resume) cmd_resume "${ARGS[@]:-}";;
+  grant-role) cmd_grant_role "${ARGS[@]:-}";;
+  audit-export) cmd_audit_export "${ARGS[@]:-}";;
+  -h|--help|help) usage;;
+  *) die "unknown command: $CMD (see --help)";;
+esac

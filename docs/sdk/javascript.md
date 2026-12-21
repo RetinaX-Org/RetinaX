@@ -2,6 +2,8 @@
 
 This guide demonstrates how to integrate RetinaX contracts into JavaScript/TypeScript applications using the Stellar SDK.
 
+> **Status (partial):** this repo now includes a small hand-written TypeScript package at `sdk/js/` (`@retinax/sdk`) that covers the common `vision_records` flows (register, add record, grant/revoke access, read). For full contract coverage, generate bindings with `stellar contract bindings typescript` and replace/extend the wrapper.
+
 ## Prerequisites
 
 - **Node.js**: Version 18.0 or higher
@@ -14,6 +16,13 @@ This guide demonstrates how to integrate RetinaX contracts into JavaScript/TypeS
 npm install @stellar/stellar-sdk dotenv
 # or
 yarn add @stellar/stellar-sdk dotenv
+```
+
+To use the in-repo typed wrapper (partial):
+
+```bash
+# from this repo (until published)
+npm install ./sdk/js @stellar/stellar-sdk
 ```
 
 ### Environment Setup
