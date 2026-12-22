@@ -113,7 +113,7 @@ U.S. federal law establishing national standards for protecting sensitive patien
 Individually identifiable health information that is protected under HIPAA regulations. RetinaX encrypts all PHI and stores only encrypted hashes and access control metadata on-chain, with the encrypted data stored off-chain.
 
 ### Right to Erasure (Right to be Forgotten)
-A GDPR requirement allowing individuals to request deletion of their personal data. RetinaX implements cryptographic erasure through key destruction, rendering encrypted data permanently inaccessible while maintaining blockchain immutability.
+A GDPR requirement allowing individuals to request deletion of their personal data. Data written to a ledger cannot be deleted from its history, so RetinaX proposes to keep personal data off chain, where it can be erased; see [ADR-0017](adr/0017-right-to-erasure.md).
 
 ---
 

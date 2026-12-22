@@ -109,6 +109,10 @@ pub struct AuditLog {
 - Legal hold functionality
 - Retention audit logging
 
+### 6. Right to Erasure
+
+What erasure means when the ledger keeps its history, which data is still written on chain today, and the open legal questions are covered in [ADR-0017](../adr/0017-right-to-erasure.md).
+
 ## 🔐 Data Protection Architecture
 
 ### Encryption Strategy
