@@ -2,6 +2,7 @@
 
 ### Features
 
+* **docs:** remove the placeholder contacts from `docs/emergency-contacts.md` and `SECURITY.md`, and document how to reach a maintainer privately when GitHub private vulnerability reporting is unavailable ([#663](https://github.com/RetinaX-Org/RetinaX/issues/663)).
 * **ci:** reproducible WASM release builds inside a digest-pinned `rust:1.85.1-bookworm` container targeting `wasm32v1-none`, publishing `dist/*.wasm`, `SHA256SUMS.txt`, and `BUILD_INFO.txt` on every `v*.*.*` release with on-chain hash comparison docs ([#652](https://github.com/RetinaX-Org/RetinaX/issues/652)).
 * **zk_voting:** support multiple concurrent ballots per contract deployment by keying state and nullifiers by `BallotId`, adding `[open_time, close_time)` voting windows and `create_ballot` / per-ballot entry points while keeping legacy single-ballot calls on ID `0` ([#607](https://github.com/RetinaX-Org/RetinaX/issues/607)).
 * **state_channel:** give `open_multi_hop` channels hash time-locked updates (`lock_htlc`, `settle_two_hop`, `refund_htlc`, `get_htlc`, `get_channel`, `get_locked_amount`) with atomic two-hop settlement, strict `out_timelock < in_timelock` ordering, fee-margin support, and locked-liquidity protection in `cooperative_close` ([#605](https://github.com/RetinaX-Org/RetinaX/issues/605)).

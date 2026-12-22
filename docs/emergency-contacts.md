@@ -2,44 +2,29 @@
 
 This document lists the key personnel and escalation paths for security incidents affecting the RetinaX platform. Keep this file up to date — review it at least quarterly.
 
-> **Confidentiality**: This file may contain private contact details. If the repository is public, consider storing sensitive values in a private secrets manager and linking to them here instead.
+> **No personal contact details belong in this file.** The repository is public. Names, phone numbers, email addresses, the on-call rota and admin key custodians must be kept somewhere private that every maintainer can reach.
 
 ---
 
-## On-Call Rotation
+## Report a Problem
 
-| Week Starting | Primary On-Call | Secondary On-Call |
-| ------------- | --------------- | ----------------- |
-| YYYY-MM-DD    | @maintainer-1   | @maintainer-2     |
-| YYYY-MM-DD    | @maintainer-2   | @maintainer-3     |
-| YYYY-MM-DD    | @maintainer-3   | @maintainer-1     |
-
-Update this rotation schedule before the start of each quarter.
+| What | Where |
+| ---- | ----- |
+| Security vulnerability | Privately, as described in the [Security Policy](../SECURITY.md#reporting-a-vulnerability). Never in a public issue. |
+| Anything else | [GitHub issues](https://github.com/RetinaX-Org/RetinaX/issues) |
 
 ---
 
-## Core Maintainers
+## Incident Roles
 
-| Name | GitHub Handle | Role | Email | Signal / Telegram | Timezone |
-| ---- | ------------- | ---- | ----- | ----------------- | -------- |
-| _TBD_ | @handle | Incident Commander | name@example.com | @signal_handle | UTC+0 |
-| _TBD_ | @handle | Contract Engineer | name@example.com | @signal_handle | UTC+0 |
-| _TBD_ | @handle | Security Analyst | name@example.com | @signal_handle | UTC+0 |
-| _TBD_ | @handle | Communications Lead | name@example.com | @signal_handle | UTC+0 |
+| Role | Responsibility |
+| ---- | -------------- |
+| Incident Commander | Owns P0 and P1 incidents and decides on emergency contract actions |
+| Contract Engineer | Diagnoses the affected contract and prepares the fix |
+| Security Analyst | Handles vulnerability reports and assesses the impact |
+| Communications Lead | Informs users and publishes advisories |
 
----
-
-## SystemAdmin Addresses
-
-These are the on-chain addresses authorized to execute emergency contract actions (pause, revoke, upgrade). See the [Incident Response Plan](incident-response-plan.md) for when and how to use them.
-
-| Label | Stellar Address | Custodian | Notes |
-| ----- | --------------- | --------- | ----- |
-| Primary Admin | G...  | @maintainer-1 | Main operational key |
-| Backup Admin  | G...  | @maintainer-2 | Cold storage; use only if primary is compromised |
-| Emergency Multi-sig | G... | Requires 2-of-3 | For critical upgrades and key rotations |
-
-> **Key Rotation**: If any SystemAdmin key is suspected compromised, follow the containment steps in the [Incident Response Plan § Phase 2](incident-response-plan.md#phase-2--containment).
+Who may pause, revoke or upgrade the contracts, and how, is described in the [Incident Response Plan](incident-response-plan.md).
 
 ---
 
@@ -51,38 +36,15 @@ Follow this order when escalating a confirmed incident:
 2. **Secondary On-Call Maintainer** — if primary is unreachable within 15 minutes.
 3. **Incident Commander** — takes ownership for P0/P1 incidents.
 4. **All Core Maintainers** — notified for any P0 incident.
-5. **External Security Contact** (if applicable) — third-party audit firm or bug-bounty platform.
-
----
-
-## External Contacts
-
-| Organization | Contact | Purpose | Notes |
-| ------------ | ------- | ------- | ----- |
-| Audit Firm | _TBD_ | Post-incident audit, vulnerability validation | Retainer / on-demand |
-| Stellar Foundation | _TBD_ | Network-level incident coordination | For incidents affecting the Stellar network |
-| Bug Bounty Platform | _TBD_ | Researcher coordination, disclosure management | _Link to program_ |
-| Legal Counsel | _TBD_ | Regulatory reporting, breach notification | Engage for P0 incidents involving user data |
-
----
-
-## Communication Channels
-
-| Channel | Purpose | Access |
-| ------- | ------- | ------ |
-| Private Slack/Discord `#incident-response` | Real-time coordination during incidents | Core maintainers only |
-| GitHub Security Advisories | Confidential vulnerability tracking | Repository admins |
-| Email distribution list: `security@retinax.example` | External reports and formal communication | Routed to on-call maintainer |
-| Status page: `status.retinax.example` | Public incident status updates | Communications Lead publishes updates |
+5. **External Security Contact** (if one is engaged) — third-party audit firm.
 
 ---
 
 ## How to Update This Document
 
-1. Open a PR against `master` modifying this file.
+1. Open a PR against `main` modifying this file.
 2. Have at least one other core maintainer review and approve.
-3. After merging, notify the team in the `#incident-response` channel.
-4. **Do not** include raw private keys, seed phrases, or passwords in this file.
+3. **Do not** include contact details, private keys, seed phrases, or passwords in this file.
 
 ---
 
