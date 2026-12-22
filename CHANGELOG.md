@@ -2,6 +2,7 @@
 
 ### Features
 
+* **docs:** add `docs/patient-guide.md`, a plain-language guide for patients: what is stored, who can see it, how to stop sharing, and what cannot be deleted from a ledger ([#664](https://github.com/RetinaX-Org/RetinaX/issues/664)).
 * **docs:** remove the placeholder contacts from `docs/emergency-contacts.md` and `SECURITY.md`, and document how to reach a maintainer privately when GitHub private vulnerability reporting is unavailable ([#663](https://github.com/RetinaX-Org/RetinaX/issues/663)).
 * **ci:** reproducible WASM release builds inside a digest-pinned `rust:1.85.1-bookworm` container targeting `wasm32v1-none`, publishing `dist/*.wasm`, `SHA256SUMS.txt`, and `BUILD_INFO.txt` on every `v*.*.*` release with on-chain hash comparison docs ([#652](https://github.com/RetinaX-Org/RetinaX/issues/652)).
 * **zk_voting:** support multiple concurrent ballots per contract deployment by keying state and nullifiers by `BallotId`, adding `[open_time, close_time)` voting windows and `create_ballot` / per-ballot entry points while keeping legacy single-ballot calls on ID `0` ([#607](https://github.com/RetinaX-Org/RetinaX/issues/607)).

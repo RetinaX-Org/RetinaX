@@ -1,6 +1,10 @@
 # RetinaX Documentation Index
 
-Welcome to the RetinaX documentation. This index groups every guide by the audience it serves: contributors, integrators, operators, and auditors.
+Welcome to the RetinaX documentation. This index groups every guide by the audience it serves: patients, contributors, integrators, operators, and auditors.
+
+## Patients
+
+- [Patient Guide](patient-guide.md) — What is stored about you, who can see it, and how to stop sharing, in plain language.
 
 ## Contributors
 

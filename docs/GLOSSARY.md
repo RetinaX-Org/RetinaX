@@ -1,6 +1,6 @@
 # Glossary
 
-This glossary defines key technical terms, acronyms, and concepts used throughout the RetinaX platform. It serves as a reference for developers, auditors, healthcare providers, and other stakeholders working with or integrating RetinaX.
+This glossary defines key technical terms, acronyms, and concepts used throughout the RetinaX platform. It serves as a reference for developers, auditors, healthcare providers, and other stakeholders working with or integrating RetinaX. Patients can start with the [Patient Guide](patient-guide.md), which explains the few words it uses.
 
 ---
 
