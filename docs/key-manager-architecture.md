@@ -153,6 +153,8 @@ child_chain = SHA256(parent_chain || index || hardened_flag || "chain")
 
 ### Record Key Derivation
 
+> Key material passed to or stored by this contract is readable by anyone who reads the ledger, so keys derived from it do not keep records confidential. [ADR-0016](adr/0016-client-side-encryption-and-key-sharing.md) proposes keeping record keys off chain.
+
 Beyond hierarchical child keys, the contract supports deriving record-specific encryption keys:
 
 ```rust

@@ -2,6 +2,7 @@
 
 ### Features
 
+* **docs:** ADR-0016 proposes envelope encryption per grantee for health records, compares it with proxy re-encryption and threshold schemes, and covers revocation; `scripts/key_grant_cost.mjs` measures the cost per grant ([#665](https://github.com/RetinaX-Org/RetinaX/issues/665)).
 * **docs:** add `docs/patient-guide.md`, a plain-language guide for patients: what is stored, who can see it, how to stop sharing, and what cannot be deleted from a ledger ([#664](https://github.com/RetinaX-Org/RetinaX/issues/664)).
 * **docs:** remove the placeholder contacts from `docs/emergency-contacts.md` and `SECURITY.md`, and document how to reach a maintainer privately when GitHub private vulnerability reporting is unavailable ([#663](https://github.com/RetinaX-Org/RetinaX/issues/663)).
 * **ci:** reproducible WASM release builds inside a digest-pinned `rust:1.85.1-bookworm` container targeting `wasm32v1-none`, publishing `dist/*.wasm`, `SHA256SUMS.txt`, and `BUILD_INFO.txt` on every `v*.*.*` release with on-chain hash comparison docs ([#652](https://github.com/RetinaX-Org/RetinaX/issues/652)).

@@ -55,6 +55,7 @@ Welcome to the RetinaX documentation. This index groups every guide by the audie
 - [ADR 0012: Concurrency Conflict Resolution](adr/0012-concurrency-conflict-resolution.md) — Concurrency and conflict-resolution strategy.
 - [ADR 0013: Ethereum Light Client Verification](adr/0013-ethereum-light-client-verification.md) — Ethereum light-client verification design.
 - [ADR 014: Access Control Micro-Contract](adr/014-access-control-micro-contract.md) — Micro-contract extraction of access control.
+- [ADR 0016: Client-Side Encryption and Key Sharing](adr/0016-client-side-encryption-and-key-sharing.md) — Proposed key model for records and grants.
 - [Onboarding Home](onboarding/README.md) — Entry point for contributor setup and first PR workflow.
 - [Codebase Tour](onboarding/codebase-tour.md) — Guided tour of the repository and contract crates.
 - [Development Environment](onboarding/dev-environment.md) — Local environment setup for Rust, Node, and off-chain tools.
