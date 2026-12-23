@@ -50,3 +50,9 @@ name = "key_manager_fuzz"
 path = "fuzz_targets/key_manager.rs"
 test = false
 doc = false
+
+[[bin]]
+name = "zk_verifier_fuzz"
+path = "fuzz_targets/zk_verifier.rs"
+test = false
+doc = false
