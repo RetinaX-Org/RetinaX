@@ -38,7 +38,7 @@ Both public keys are chosen by whoever opens the channel, so the provider should
   |      * settle() is REJECTED with ChallengePeriodActive.
   |      * Counterparty may call submit_fraud_proof(higher_nonce, balance, sig)
   |        -> If nonce > current_nonce: overrides stale state.
-  |        -> If nonce <= current_nonce: penalized with capacity deduction.
+  |        -> If nonce <= current_nonce: rejected with InvalidNonce, state unchanged.
   |
   v (now >= challenge_end)
 [Dispute Window Expired]
@@ -62,7 +62,7 @@ Both public keys are chosen by whoever opens the channel, so the provider should
 ### What Does a Fraud Proof Do During the Window?
 - If the closing party submitted a stale state (e.g. earlier nonce), the honest counterparty calls `submit_fraud_proof` within the dispute window.
 - If `nonce > channel.nonce`: the contract replaces the stale state with the submitted higher nonce and balance.
-- If an invalid or older state (`nonce <= channel.nonce`) is submitted as a dispute, the submitter is assessed a fraud penalty (`FRD_PEN`) deducted from their stake.
+- If an invalid or older state (`nonce <= channel.nonce`) is submitted as a dispute, the call fails with `CommonError::InvalidNonce` and the channel is unchanged. No fraud penalty is recorded: Soroban rolls back every storage write of a call that returns an error, so a penalty written on the rejection path could never persist. `get_fraud_penalty` is kept for compatibility and returns 0.
 - After `challenge_end`, calls to `submit_fraud_proof` are rejected with `CommonError::InvalidChannelState`.
 
 ### Guaranteed Liveness (Funds Never Locked Forever)
@@ -103,3 +103,47 @@ different root.
 
 `settle(channel_id)` now takes the records as a second argument and returns
 `Vec<u64>`; callers of the old one-argument form must be updated.
+
+---
+
+## 4. Multi-Hop Channels & Hash Time-Locked Updates (#605)
+
+`open_multi_hop` creates channels carrying an `intermediary` address used to
+link a two-hop route:
+
+- **Hop 1 (`in_channel`):** `patient -> intermediary` (`provider == intermediary`,
+  `intermediary == Some(intermediary)`).
+- **Hop 2 (`out_channel`):** `intermediary -> provider` (`patient == intermediary`,
+  `intermediary == Some(intermediary)`).
+
+### What the Intermediary Authorizes & Risks
+
+- The intermediary calls `require_auth()` via `lock_htlc` on **hop 2**,
+  committing `out_amount` of its own outgoing channel capacity under a
+  `hash_lock = sha256(preimage)` until `out_timelock`.
+- **Liquidity & timing risk:** If `out_timelock >= in_timelock`, the final
+  recipient could reveal the preimage on hop 2 right before expiry and leave the
+  intermediary unable to claim hop 1 before the sender refunds it. The contract
+  therefore rejects settlement unless **`now < out_timelock < in_timelock`**.
+- **Fee margin:** `in_amount >= out_amount` is enforced; equal amounts give zero
+  fee, and any difference compensates the intermediary for routing.
+
+### Entry Points
+
+1. `lock_htlc(channel_id, amount, hash_lock, timelock)` — requires
+   `channel.patient` auth, an `Open` multi-hop channel, `amount > 0`,
+   `timelock > now`, and `balance + locked + amount <= capacity`.
+2. `settle_two_hop(in_channel_id, out_channel_id, hash_lock, preimage)` —
+   verifies `sha256(preimage) == hash_lock`, matching intermediary linkage,
+   unexpired ordered timelocks, and `in_amount >= out_amount`. Because Soroban
+   commits or rolls back the entire invocation atomically, either **both** hops
+   update balance/nonce and transition to `HtlcStatus::Claimed`, or neither
+   changes state.
+3. `refund_htlc(channel_id, hash_lock)` — permissionless once
+   `now >= timelock`; marks the HTLC `Refunded` and releases reserved liquidity.
+4. `get_htlc`, `get_channel`, `get_locked_amount` — O(1) read helpers.
+
+All HTLC records are stored under `(HTLC, channel_id, hash_lock)` and reserved
+totals under `(HTLC_LCK, channel_id)`, leaving the `Channel` struct layout
+unchanged. `cooperative_close` checks `balance + locked <= capacity` so active
+HTLC reserves cannot be double-spent.

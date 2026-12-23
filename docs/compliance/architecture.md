@@ -109,6 +109,10 @@ pub struct AuditLog {
 - Legal hold functionality
 - Retention audit logging
 
+### 6. Right to Erasure
+
+What erasure means when the ledger keeps its history, which data is still written on chain today, and the open legal questions are covered in [ADR-0017](../adr/0017-right-to-erasure.md).
+
 ## 🔐 Data Protection Architecture
 
 ### Encryption Strategy
@@ -307,27 +311,7 @@ fn test_hipaa_minimum_necessary_requirement() {
 
 ## 🔮 Future Enhancements
 
-### Planned Improvements
-
-1. **AI-Powered Compliance Monitoring**
-   - Machine learning for anomaly detection
-   - Predictive compliance risk assessment
-   - Automated remediation suggestions
-
-2. **Enhanced Privacy Features**
-   - Advanced zero-knowledge proof systems
-   - Homomorphic encryption for analytics
-   - Differential privacy improvements
-
-3. **Regulatory Automation**
-   - Automatic regulation updates
-   - Cross-jurisdiction compliance
-   - Automated reporting generation
-
-4. **Integration Improvements**
-   - EHR system integration
-   - Interoperability standards support
-   - API-based compliance checks
+Plans are kept in the [roadmap](../roadmap.md).
 
 ## 📚 References
 

@@ -58,6 +58,51 @@
 
   const DEFAULT_PAGE_SIZE = 5;
   const DEFAULT_TITLE = 'Prescriptions';
+  const DEFAULT_VERIFY_URL = 'verify.html';
+  const QR =
+    typeof self !== 'undefined' && self.QrCode
+      ? self.QrCode
+      : typeof module === 'object' && module.exports
+        ? require('./qr-code.js')
+        : null;
+
+  /**
+   * Link encoded in the card's QR code (#640). It carries only the record reference and
+   * the contract ID, never clinical values. Both are checked against strict patterns, so
+   * nothing else can end up in the code. Returns null when either is missing or invalid.
+   */
+  function verificationLink(ref, contractId, verifyUrl) {
+    const refText = String(ref === undefined || ref === null ? '' : ref);
+    const contract = String(contractId || '');
+    if (!/^\d{1,20}$/.test(refText) || !/^C[A-Z0-9]{1,63}$/.test(contract)) return null;
+    const base = verifyUrl || DEFAULT_VERIFY_URL;
+    const query = new URLSearchParams({ ref: refText, contract }).toString();
+    const href = typeof location !== 'undefined' && location.href ? location.href : null;
+    if (href) {
+      const url = new URL(base, href);
+      url.search = query;
+      url.hash = '';
+      return url.toString();
+    }
+    return `${base}?${query}`;
+  }
+
+  /**
+   * Translate through window.RetinaXI18n when the loader is present; otherwise use the
+   * English fallback. `{name}` placeholders are filled from `vars` in both cases.
+   */
+  function tr(key, fallback, vars) {
+    const i18n = typeof self !== 'undefined' ? self.RetinaXI18n : undefined;
+    const text = i18n && typeof i18n.t === 'function' ? i18n.t(key, vars, fallback) : fallback;
+    return String(text).replace(/\{(\w+)\}/g, function (match, name) {
+      return vars && Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match;
+    });
+  }
+
+  /** Translate and escape for insertion into an HTML template. */
+  function trh(key, fallback, vars) {
+    return escHtml(tr(key, fallback, vars));
+  }
 
   /**
    * Lens type display map.
@@ -67,22 +112,27 @@
    */
   const LENS_TYPES = {
     singlevision: {
+      key: 'singleVision',
       label: 'Single Vision',
       cls: 'prescription-list__lens--single-vision',
     },
     glasses: {
+      key: 'singleVision',
       label: 'Single Vision',
       cls: 'prescription-list__lens--single-vision',
     },
     bifocal: {
+      key: 'bifocal',
       label: 'Bifocal',
       cls: 'prescription-list__lens--bifocal',
     },
     progressive: {
+      key: 'progressive',
       label: 'Progressive',
       cls: 'prescription-list__lens--progressive',
     },
     contactlens: {
+      key: 'contactLens',
       label: 'Contact Lens',
       cls: 'prescription-list__lens--contact-lens',
     },
@@ -130,9 +180,12 @@
   function normalizeLensType(value) {
     const raw = value === null || value === undefined ? '' : String(value);
     const key = raw.replace(/[\s_-]+/g, '').toLowerCase();
-    if (LENS_TYPES[key]) return LENS_TYPES[key];
+    const known = LENS_TYPES[key];
+    if (known) {
+      return { label: tr('components.rx.lens.' + known.key, known.label), cls: known.cls };
+    }
     return {
-      label: raw || 'Unspecified',
+      label: raw || tr('components.rx.lens.unspecified', 'Unspecified'),
       cls: 'prescription-list__lens--unknown',
     };
   }
@@ -144,7 +197,11 @@
    */
   function renderValue(value) {
     if (value === null || value === undefined || value === '') {
-      return '<span class="prescription-list__value--empty" aria-label="Not recorded">&mdash;</span>';
+      return (
+        '<span class="prescription-list__value--empty" aria-label="' +
+        trh('components.rx.notRecorded', 'Not recorded') +
+        '">&mdash;</span>'
+      );
     }
     return escHtml(value);
   }
@@ -179,37 +236,50 @@
    * @param {number} fallbackId  Position used when the contract id is missing
    * @returns {string}
    */
-  function buildItemHTML(rx, fallbackId) {
+  function buildCardHTML(id, cfg) {
+    const link = QR ? verificationLink(id, cfg.contractId, cfg.verifyUrl) : null;
+    if (!link) return '';
+    return `
+        <footer class="prescription-list__card">
+          <figure class="prescription-list__qr">
+            ${QR.toSvg(link, tr('components.rx.qrLabel', 'QR code to verify prescription {id}', { id }))}
+            <figcaption>${trh('components.rx.qrCaption', 'Scan to verify. The optician still needs an access grant to read the values.')}</figcaption>
+          </figure>
+          <button type="button" class="prescription-list__print" data-print-rx="${escHtml(id)}">${trh('components.rx.print', 'Print card')}</button>
+        </footer>`;
+  }
+
+  function buildItemHTML(rx, fallbackId, cfg) {
     const lens = normalizeLensType(rx.lens_type !== undefined ? rx.lens_type : rx.lensType);
     const id = rx.id !== undefined && rx.id !== null ? rx.id : fallbackId;
     const rightEye = rx.right_eye || rx.rightEye || {};
     const leftEye = rx.left_eye || rx.leftEye || {};
 
     return `
-      <article class="prescription-list__item" aria-label="Prescription ${escHtml(id)}">
+      <article class="prescription-list__item" data-rx-id="${escHtml(id)}" aria-label="${trh('components.rx.itemLabel', 'Prescription {id}', { id })}">
         <header class="prescription-list__item-header">
-          <span class="prescription-list__rx-id">Rx #${escHtml(id)}</span>
+          <span class="prescription-list__rx-id">${trh('components.rx.rxId', 'Rx #{id}', { id })}</span>
           <span class="prescription-list__lens ${lens.cls}">${escHtml(lens.label)}</span>
         </header>
         <div class="prescription-list__table-wrap">
           <table class="prescription-list__table">
-            <caption class="prescription-list__caption">Prescription values by eye</caption>
+            <caption class="prescription-list__caption">${trh('components.rx.caption', 'Prescription values by eye')}</caption>
             <thead>
               <tr>
-                <th scope="col">Eye</th>
-                <th scope="col">Sphere (SPH)</th>
-                <th scope="col">Cylinder (CYL)</th>
-                <th scope="col">Axis</th>
-                <th scope="col">Add Power</th>
-                <th scope="col">PD</th>
+                <th scope="col">${trh('components.rx.eye', 'Eye')}</th>
+                <th scope="col">${trh('components.rx.sphere', 'Sphere (SPH)')}</th>
+                <th scope="col">${trh('components.rx.cylinder', 'Cylinder (CYL)')}</th>
+                <th scope="col">${trh('components.rx.axis', 'Axis')}</th>
+                <th scope="col">${trh('components.rx.add', 'Add Power')}</th>
+                <th scope="col">${trh('components.rx.pd', 'PD')}</th>
               </tr>
             </thead>
             <tbody>
-              ${buildEyeRow('OD', 'Right Eye', rightEye)}
-              ${buildEyeRow('OS', 'Left Eye', leftEye)}
+              ${buildEyeRow('OD', trh('components.rx.rightEye', 'Right Eye'), rightEye)}
+              ${buildEyeRow('OS', trh('components.rx.leftEye', 'Left Eye'), leftEye)}
             </tbody>
           </table>
-        </div>
+        </div>${buildCardHTML(id, cfg || {})}
       </article>
     `;
   }
@@ -224,25 +294,25 @@
   function buildPaginationHTML(page, pageCount, total) {
     if (pageCount <= 1) return '';
     return `
-      <nav class="prescription-list__pagination" aria-label="Prescription pages">
+      <nav class="prescription-list__pagination" aria-label="${trh('components.rx.pagesLabel', 'Prescription pages')}">
         <button
           type="button"
           class="prescription-list__page-btn"
           data-page-action="prev"
-          aria-label="Previous page"
+          aria-label="${trh('components.common.previousPage', 'Previous page')}"
           ${page <= 1 ? 'disabled' : ''}
-        >Previous</button>
+        >${trh('components.common.previous', 'Previous')}</button>
         <span class="prescription-list__page-status" aria-live="polite">
-          Page ${page} of ${pageCount}
-          <span class="prescription-list__page-total">(${total} total)</span>
+          ${trh('components.common.pageOf', 'Page {page} of {pageCount}', { page, pageCount })}
+          <span class="prescription-list__page-total">${trh('components.rx.total', '({total} total)', { total })}</span>
         </span>
         <button
           type="button"
           class="prescription-list__page-btn"
           data-page-action="next"
-          aria-label="Next page"
+          aria-label="${trh('components.common.nextPage', 'Next page')}"
           ${page >= pageCount ? 'disabled' : ''}
-        >Next</button>
+        >${trh('components.common.next', 'Next')}</button>
       </nav>
     `;
   }
@@ -254,7 +324,7 @@
   function buildSkeletonHTML() {
     return `
       <div class="prescription-list__skeleton" role="status">
-        <span class="prescription-list__sr-only">Loading prescriptions...</span>
+        <span class="prescription-list__sr-only">${trh('components.rx.loading', 'Loading prescriptions...')}</span>
         <div class="prescription-list__skeleton-line prescription-list__skeleton-line--title"></div>
         <div class="prescription-list__skeleton-line"></div>
         <div class="prescription-list__skeleton-line prescription-list__skeleton-line--short"></div>
@@ -283,10 +353,14 @@
    * @returns {string}
    */
   function buildHTML(state) {
-    const { title, rows, page, pageCount, loading, error, total } = state;
+    const { title, rows, page, pageCount, loading, error, total, card } = state;
     const showCount = !loading && !error && total > 0;
     const count = showCount
-      ? `<span class="prescription-list__count">${total} prescription${total === 1 ? '' : 's'}</span>`
+      ? `<span class="prescription-list__count">${
+          total === 1
+            ? trh('components.rx.countOne', '1 prescription')
+            : trh('components.rx.countMany', '{count} prescriptions', { count: total })
+        }</span>`
       : '';
 
     let body;
@@ -295,15 +369,15 @@
     } else if (error) {
       body = buildErrorHTML(error);
     } else if (total === 0) {
-      body = '<div class="prescription-list__empty">No prescriptions recorded.</div>';
+      body = `<div class="prescription-list__empty">${trh('components.rx.empty', 'No prescriptions recorded.')}</div>`;
     } else {
-      body = rows.map((rx, index) => buildItemHTML(rx, index + 1)).join('');
+      body = rows.map((rx, index) => buildItemHTML(rx, index + 1, card)).join('');
       body += buildPaginationHTML(page, pageCount, total);
     }
 
     return `
       <div class="prescription-list__header">
-        <h2 class="prescription-list__title">${escHtml(title)}</h2>
+        <h2 class="prescription-list__title">${escHtml(title || tr('components.rx.title', DEFAULT_TITLE))}</h2>
         ${count}
       </div>
       <div class="prescription-list__body">
@@ -339,6 +413,13 @@
     this._root = null;
 
     this._createRoot();
+    this._onLanguageChange = () => {
+      this._applyRegionLabel();
+      this._render();
+    };
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('retinax:languagechange', this._onLanguageChange);
+    }
     this._render();
   }
 
@@ -368,11 +449,14 @@
     }
 
     return {
-      title: fromData('title', DEFAULT_TITLE),
+      // null means the translated default title, resolved at render time.
+      title: fromData('title', null),
       pageSize,
       prescriptions,
       fetchPrescriptions:
         typeof opts.fetchPrescriptions === 'function' ? opts.fetchPrescriptions : null,
+      contractId: fromData('contractId', ''),
+      verifyUrl: fromData('verifyUrl', DEFAULT_VERIFY_URL),
     };
   };
 
@@ -390,11 +474,15 @@
     }
 
     root.setAttribute('role', 'region');
-    root.setAttribute('aria-label', `${this._cfg.title} list`);
 
     root.addEventListener('click', (event) => {
       const target = event.target;
       if (!target || typeof target.closest !== 'function') return;
+      const print = target.closest('[data-print-rx]');
+      if (print) {
+        this.printCard(print.getAttribute('data-print-rx'));
+        return;
+      }
       const button = target.closest('[data-page-action]');
       if (!button || button.disabled) return;
 
@@ -407,6 +495,17 @@
     });
 
     this._root = root;
+    this._applyRegionLabel();
+  };
+
+  /** Label the region with the (possibly translated) title. @private */
+  PrescriptionList.prototype._applyRegionLabel = function () {
+    if (!this._root) return;
+    const title = this._cfg.title || tr('components.rx.title', DEFAULT_TITLE);
+    this._root.setAttribute(
+      'aria-label',
+      tr('components.rx.regionLabel', '{title} list', { title })
+    );
   };
 
   /**
@@ -446,7 +545,31 @@
       loading: this._loading,
       error: this._error,
       total: this._all.length,
+      card: { contractId: this._cfg.contractId, verifyUrl: this._cfg.verifyUrl },
     });
+  };
+
+  /**
+   * Print one prescription as a card. Print styles hide everything but the marked card.
+   * @param {string|number} id
+   */
+  PrescriptionList.prototype.printCard = function (id) {
+    if (!this._root || typeof window === 'undefined' || typeof window.print !== 'function') return;
+    const items = this._root.querySelectorAll('.prescription-list__item');
+    const card = Array.prototype.find.call(
+      items,
+      (el) => el.getAttribute('data-rx-id') === String(id)
+    );
+    if (!card) return;
+    const html = document.documentElement;
+    card.classList.add('is-printing');
+    html.classList.add('rx-printing');
+    try {
+      window.print();
+    } finally {
+      card.classList.remove('is-printing');
+      html.classList.remove('rx-printing');
+    }
   };
 
   /**
@@ -464,7 +587,7 @@
    */
   PrescriptionList.prototype.showError = function (message) {
     this._loading = false;
-    this._error = message || 'Could not load prescriptions.';
+    this._error = message || tr('components.rx.loadError', 'Could not load prescriptions.');
     this._render();
   };
 
@@ -497,7 +620,10 @@
         return this._all;
       })
       .catch((err) => {
-        const message = err && err.message ? err.message : 'Could not load prescriptions.';
+        const message =
+          err && err.message
+            ? err.message
+            : tr('components.rx.loadError', 'Could not load prescriptions.');
         this.showError(message);
         return [];
       });
@@ -553,7 +679,7 @@
 
     this._loading = false;
     this._error = '';
-    this._root.setAttribute('aria-label', `${this._cfg.title} list`);
+    this._applyRegionLabel();
     this._render();
   };
 
@@ -561,6 +687,13 @@
    * Unmount the component and remove its DOM node.
    */
   PrescriptionList.prototype.destroy = function () {
+    if (
+      typeof document !== 'undefined' &&
+      typeof document.removeEventListener === 'function' &&
+      this._onLanguageChange
+    ) {
+      document.removeEventListener('retinax:languagechange', this._onLanguageChange);
+    }
     if (this._root && this._root.parentNode) {
       this._root.parentNode.removeChild(this._root);
     }
@@ -569,6 +702,8 @@
     this._all = [];
     this._mount = null;
   };
+
+  PrescriptionList.verificationLink = verificationLink;
 
   return PrescriptionList;
 });

@@ -1,9 +1,14 @@
 # RetinaX Documentation Index
 
-Welcome to the RetinaX documentation. This index groups every guide by the audience it serves: contributors, integrators, operators, and auditors.
+Welcome to the RetinaX documentation. This index groups every guide by the audience it serves: patients, contributors, integrators, operators, and auditors.
+
+## Patients
+
+- [Patient Guide](patient-guide.md) — What is stored about you, who can see it, and how to stop sharing, in plain language.
 
 ## Contributors
 
+- [Roadmap](roadmap.md) — What comes now, next and later.
 - [Getting Started](GETTING_STARTED.md) — Quickstart guide for building and testing RetinaX locally.
 - [Glossary](GLOSSARY.md) — Definitions for Soroban, healthcare, and RetinaX domain terms.
 - [Architecture Overview](architecture.md) — System architecture, module boundaries, and deployment topology.
@@ -50,6 +55,8 @@ Welcome to the RetinaX documentation. This index groups every guide by the audie
 - [ADR 0012: Concurrency Conflict Resolution](adr/0012-concurrency-conflict-resolution.md) — Concurrency and conflict-resolution strategy.
 - [ADR 0013: Ethereum Light Client Verification](adr/0013-ethereum-light-client-verification.md) — Ethereum light-client verification design.
 - [ADR 014: Access Control Micro-Contract](adr/014-access-control-micro-contract.md) — Micro-contract extraction of access control.
+- [ADR 0016: Client-Side Encryption and Key Sharing](adr/0016-client-side-encryption-and-key-sharing.md) — Proposed key model for records and grants.
+- [ADR 0017: Right to Erasure](adr/0017-right-to-erasure.md) — Proposed meaning of erasure on an immutable ledger.
 - [Onboarding Home](onboarding/README.md) — Entry point for contributor setup and first PR workflow.
 - [Codebase Tour](onboarding/codebase-tour.md) — Guided tour of the repository and contract crates.
 - [Development Environment](onboarding/dev-environment.md) — Local environment setup for Rust, Node, and off-chain tools.
