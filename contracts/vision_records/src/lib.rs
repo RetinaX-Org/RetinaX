@@ -2117,6 +2117,40 @@ mod test_examination_endpoints;
         emergency::has_active_emergency_access(&env, &patient, &requester)
     }
 
+    /// Cursor-paginated audit log for one record. Only the record's patient or
+    /// an admin may read it; everyone else gets `AccessDenied`.
+    /// Pass `cursor = 0` for the first page, then the returned `next_cursor`.
+    pub fn get_record_audit_log(
+        env: Env,
+        caller: Address,
+        record_id: u64,
+        cursor: u64,
+        limit: u32,
+    ) -> Result<audit::AuditPage, ContractError> {
+        caller.require_auth();
+        let record: VisionRecord = env
+            .storage()
+            .persistent()
+            .get(&(symbol_short!("RECORD"), record_id))
+            .ok_or(ContractError::RecordNotFound)?;
+        audit::require_patient_or_admin(&env, &caller, &record.patient)?;
+        Ok(audit::record_audit_page(&env, record_id, cursor, limit))
+    }
+
+    /// Cursor-paginated audit log for one patient. Only that patient or an
+    /// admin may read it; everyone else gets `AccessDenied`.
+    pub fn get_patient_audit_log(
+        env: Env,
+        caller: Address,
+        patient: Address,
+        cursor: u64,
+        limit: u32,
+    ) -> Result<audit::AuditPage, ContractError> {
+        caller.require_auth();
+        audit::require_patient_or_admin(&env, &caller, &patient)?;
+        Ok(audit::patient_audit_page(&env, &patient, cursor, limit))
+    }
+
     pub fn get_emergency_audit_trail(env: Env, access_id: u64) -> Vec<EmergencyAuditEntry> {
         emergency::get_audit_entries(&env, access_id)
     }
