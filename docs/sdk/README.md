@@ -2,6 +2,8 @@
 
 This quick reference provides a comparison of SDK features and common operations across JavaScript, Python, and Rust implementations.
 
+> **Partial SDKs in this repo:** `sdk/js/` contains a small TypeScript package (`@retinax/sdk`) and `sdk/python/` contains a small Python package (`retinax-sdk`, `RetinaXSDK`) covering common `vision_records` flows. They are starting points; generate full bindings from the contracts for complete coverage.
+
 ## Feature Comparison Matrix
 
 | Feature | JavaScript/TypeScript | Python | Rust |

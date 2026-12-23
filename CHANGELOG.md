@@ -2,6 +2,11 @@
 
 ### Features
 
+* **tooling:** add a partial `scripts/retinax` operator CLI for deploy status, pause/resume, access-control role assignment, and audit export; document it in the access-control runbook ([#643](https://github.com/RetinaX-Org/RetinaX/issues/643)).
+* **sdk:** add a partial Python package at `sdk/python/` (`retinax-sdk`, `RetinaXSDK`) covering register/add-record/grant/revoke/read flows ([#642](https://github.com/RetinaX-Org/RetinaX/issues/642)).
+* **sdk:** add a partial TypeScript package at `sdk/js/` (`@retinax/sdk`) covering register/add-record/grant/revoke/read flows ([#641](https://github.com/RetinaX-Org/RetinaX/issues/641)).
+* **monitoring:** add a Soroban RPC Prometheus exporter and wire it into the monitor docker-compose stack to provide `contract_transaction_errors_total` / `contract_rpc_latency_seconds` for existing alerts ([#653](https://github.com/RetinaX-Org/RetinaX/issues/653)).
+
 * **docs:** ADR-0017 proposes what the right to erasure means on an immutable ledger, reviews EDPB and CNIL guidance, compares crypto-shredding, off-chain storage and archival, and lists the open legal questions ([#666](https://github.com/RetinaX-Org/RetinaX/issues/666)).
 * **docs:** ADR-0016 proposes envelope encryption per grantee for health records, compares it with proxy re-encryption and threshold schemes, and covers revocation; `scripts/key_grant_cost.mjs` measures the cost per grant ([#665](https://github.com/RetinaX-Org/RetinaX/issues/665)).
 * **docs:** add `docs/patient-guide.md`, a plain-language guide for patients: what is stored, who can see it, how to stop sharing, and what cannot be deleted from a ledger ([#664](https://github.com/RetinaX-Org/RetinaX/issues/664)).
