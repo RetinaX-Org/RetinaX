@@ -380,3 +380,76 @@ pub fn create_audit_entry(
         user_agent: None,
     }
 }
+
+// ── Audit log queries (cursor-paginated) ──────────────────────
+
+/// Largest page a single audit query may return.
+pub const MAX_AUDIT_PAGE: u32 = 100;
+/// Most entry IDs a single audit query may scan, bounding its gas cost.
+pub const MAX_AUDIT_SCAN: u64 = 1000;
+
+/// One page of audit entries.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct AuditPage {
+    pub entries: soroban_sdk::Vec<AuditEntry>,
+    /// Pass as `cursor` to fetch the next page. `None` when the log is exhausted.
+    pub next_cursor: Option<u64>,
+}
+
+/// Only the subject (patient) or a contract admin may read an audit log.
+pub fn require_patient_or_admin(
+    env: &Env,
+    caller: &Address,
+    patient: &Address,
+) -> Result<(), crate::errors::ContractError> {
+    if caller == patient || crate::archive::is_admin(env, caller) {
+        Ok(())
+    } else {
+        Err(crate::errors::ContractError::AccessDenied)
+    }
+}
+
+/// Returns entries whose ID is greater than `cursor` and that satisfy `matches`,
+/// in ascending ID order. `limit` is clamped to `1..=MAX_AUDIT_PAGE`.
+fn audit_page<F: Fn(u64) -> bool>(env: &Env, cursor: u64, limit: u32, matches: F) -> AuditPage {
+    let counter: u64 = env.storage().instance().get(&AUDIT_CTR).unwrap_or(0);
+    let limit = limit.clamp(1, MAX_AUDIT_PAGE);
+    let end = counter.min(cursor.saturating_add(MAX_AUDIT_SCAN));
+    let mut entries = soroban_sdk::Vec::new(env);
+    let mut last = cursor;
+    for id in cursor.saturating_add(1)..=end {
+        last = id;
+        if matches(id) {
+            if let Some(entry) = get_audit_entry(env, id) {
+                entries.push_back(entry);
+            }
+        }
+        if entries.len() == limit {
+            break;
+        }
+    }
+    let next_cursor = if last < counter { Some(last) } else { None };
+    AuditPage {
+        entries,
+        next_cursor,
+    }
+}
+
+/// One page of audit entries for a record, after `cursor`.
+pub fn record_audit_page(env: &Env, record_id: u64, cursor: u64, limit: u32) -> AuditPage {
+    audit_page(env, cursor, limit, |id| {
+        env.storage()
+            .persistent()
+            .has(&(AUDIT_RECORD, record_id, id))
+    })
+}
+
+/// One page of audit entries for a patient, after `cursor`.
+pub fn patient_audit_page(env: &Env, patient: &Address, cursor: u64, limit: u32) -> AuditPage {
+    audit_page(env, cursor, limit, |id| {
+        env.storage()
+            .persistent()
+            .has(&(AUDIT_PATIENT, patient.clone(), id))
+    })
+}

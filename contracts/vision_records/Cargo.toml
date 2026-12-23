@@ -24,6 +24,10 @@ path = "tests/consent_management_test.rs"
 name = "emergency"
 path = "tests/emergency.rs"
 
+[[test]]
+name = "audit"
+path = "tests/audit.rs"
+
 [dependencies]
 soroban-sdk = { workspace = true }
 teye-common = { path = "../common", package = "common", features = ["std"]}
