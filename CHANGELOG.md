@@ -2,6 +2,10 @@
 
 ### Features
 
+* **docs:** ADR-0017 proposes what the right to erasure means on an immutable ledger, reviews EDPB and CNIL guidance, compares crypto-shredding, off-chain storage and archival, and lists the open legal questions ([#666](https://github.com/RetinaX-Org/RetinaX/issues/666)).
+* **docs:** ADR-0016 proposes envelope encryption per grantee for health records, compares it with proxy re-encryption and threshold schemes, and covers revocation; `scripts/key_grant_cost.mjs` measures the cost per grant ([#665](https://github.com/RetinaX-Org/RetinaX/issues/665)).
+* **docs:** add `docs/patient-guide.md`, a plain-language guide for patients: what is stored, who can see it, how to stop sharing, and what cannot be deleted from a ledger ([#664](https://github.com/RetinaX-Org/RetinaX/issues/664)).
+* **docs:** remove the placeholder contacts from `docs/emergency-contacts.md` and `SECURITY.md`, and document how to reach a maintainer privately when GitHub private vulnerability reporting is unavailable ([#663](https://github.com/RetinaX-Org/RetinaX/issues/663)).
 * **website:** low-vision mode: one **Low vision** switch gives larger type, WCAG AAA contrast in light and dark themes, and no motion; it follows `prefers-contrast: more` until the visitor chooses, honours `prefers-reduced-motion`, and remembers the choice in `localStorage` (`retinax-low-vision`). Nothing is cut off at 200% zoom ([#638](https://github.com/RetinaX-Org/RetinaX/issues/638)).
 * **website:** `<consent-timeline>` draws grants, revocations and reads on a time axis, with the same events as a table for screen readers; pick a date to see who had access then ([#639](https://github.com/RetinaX-Org/RetinaX/issues/639)).
 * **website:** printable prescription card with a QR code that holds only the record reference and contract ID, never clinical values; it opens `verify.html`, which explains that the optician still needs an access grant. Ships a dependency-free QR encoder, `components/qr-code.js` ([#640](https://github.com/RetinaX-Org/RetinaX/issues/640)).

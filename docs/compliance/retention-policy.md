@@ -100,5 +100,5 @@ To coordinate with the decentralized storage management patterns established in 
 |-------------|----------|-----------------------|-------------------|
 | Data Retention Management | HIPAA 45 CFR § 164.316(b)(2)(i) | Configurable data class retention durations | **YES** |
 | Storage Limitation | GDPR Art. 5(1)(e) | Immediate read lockdown upon expiration (`RecordExpired`) | **YES** |
-| Secure Erasure / Purge | GDPR Art. 17 | On-chain TTL storage reclamation via `purge_expired_record` | **YES** |
+| Secure Erasure / Purge | GDPR Art. 17 | On-chain storage reclamation via `purge_expired_record`. Not erasure by itself: ledger history remains, see [ADR-0017](../adr/0017-right-to-erasure.md) | **PARTIAL** |
 | Audit Trail on Expiry & Purge | HIPAA 45 CFR § 164.312(b) | Immutable audit log entries for read denials and purge events | **YES** |

@@ -36,8 +36,9 @@ We take security vulnerabilities seriously. We encourage responsible disclosure 
   3. Describe the vulnerability, impact, steps to reproduce, and any suggested fix.
   4. Submit the draft advisory. Only maintainers and you can see it until it is published.
 
-- **Alternative:** If you cannot use GitHub, send an email to the maintainers (provide a contact address in this section, e.g. `security@example.com`) with:
-  - Subject line: `[RetinaX] Security: brief description`
+- **If the "Report a vulnerability" button is missing:** open a public issue titled `Security contact requested` and write nothing about the problem in it, not even the affected contract. A maintainer will open a private draft advisory and invite you to it. No security email address is published.
+
+Include in the private report:
   - Description of the vulnerability and affected code (contract name, function, version).
   - Steps to reproduce and proof-of-concept if possible.
   - Impact (e.g. unauthorized access, fund loss, data leak).

@@ -240,6 +240,8 @@ fn add_differential_privacy(
 
 ## 🔐 Encryption Schemes
 
+> Keys held in contract storage are public. The proposed model for encrypting records and sharing keys off chain is [ADR-0016](../adr/0016-client-side-encryption-and-key-sharing.md).
+
 ### AES-256-GCM
 
 **Purpose**: Symmetric encryption for data at rest
