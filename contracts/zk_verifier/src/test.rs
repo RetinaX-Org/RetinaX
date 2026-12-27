@@ -1,93 +1,111 @@
 #![cfg(test)]
 
-use crate::{ZkVerifier, ZkVerifierClient, MAX_BATCH_SIZE};
-use soroban_sdk::{testutils::Address as _, Address, Bytes, BytesN, Env, Vec};
+use crate::{Proof, ZkVerifierContract, ZkVerifierContractClient, MAX_BATCH_SIZE};
+use soroban_sdk::{testutils::Address as _, Address, BytesN, Env, Vec};
 
-fn setup() -> (Env, ZkVerifierClient<'static>, Address) {
+fn setup() -> (Env, ZkVerifierContractClient<'static>, Address) {
     let env = Env::default();
     env.mock_all_auths();
-    let contract_id = env.register_contract(None, ZkVerifier);
-    let client = ZkVerifierClient::new(&env, &contract_id);
+    let contract_id = env.register_contract(None, ZkVerifierContract);
+    let client = ZkVerifierContractClient::new(&env, &contract_id);
     let admin = Address::generate(&env);
     client.initialize(&admin);
     (env, client, admin)
 }
 
-fn dummy_proof(env: &Env, seed: u8) -> Bytes {
-    let mut bytes = Bytes::new(env);
-    for i in 0..32u8 {
-        bytes.push_back(seed.wrapping_add(i));
+fn zero_proof(env: &Env) -> Proof {
+    let zero = BytesN::from_array(env, &[0; 32]);
+    Proof {
+        a: crate::G1Point {
+            x: zero.clone(),
+            y: zero.clone(),
+        },
+        b: crate::G2Point {
+            x: (zero.clone(), zero.clone()),
+            y: (zero.clone(), zero.clone()),
+        },
+        c: crate::G1Point {
+            x: zero.clone(),
+            y: zero,
+        },
     }
-    bytes
 }
 
-fn dummy_public_inputs(env: &Env, seed: u8) -> BytesN<32> {
-    let mut arr = [0u8; 32];
-    for (i, b) in arr.iter_mut().enumerate() {
-        *b = seed.wrapping_mul(3).wrapping_add(i as u8);
-    }
-    BytesN::from_array(env, &arr)
+fn one_input(env: &Env) -> Vec<BytesN<32>> {
+    Vec::from_array(env, [BytesN::from_array(env, &[1; 32])])
 }
 
 #[test]
-fn test_verify_batch_empty_returns_true() {
-    let (env, client, _admin) = setup();
-    let proofs: Vec<Bytes> = Vec::new(&env);
-    let inputs: Vec<BytesN<32>> = Vec::new(&env);
-    assert!(client.verify_batch(&proofs, &inputs));
+fn verify_batch_rejects_empty_batches() {
+    let (env, client, _) = setup();
+    let proofs: Vec<Proof> = Vec::new(&env);
+    let inputs: Vec<Vec<BytesN<32>>> = Vec::new(&env);
+
+    assert_eq!(
+        client.try_verify_batch(&proofs, &inputs),
+        Err(Ok(crate::ContractError::EmptyBatch))
+    );
 }
 
 #[test]
-fn test_verify_batch_matches_single_verification() {
-    let (env, client, _admin) = setup();
+fn verify_batch_rejects_mismatched_lengths_before_loading_key() {
+    let (env, client, _) = setup();
+    let mut proofs = Vec::new(&env);
+    proofs.push_back(zero_proof(&env));
+    let inputs: Vec<Vec<BytesN<32>>> = Vec::new(&env);
+
+    assert_eq!(
+        client.try_verify_batch(&proofs, &inputs),
+        Err(Ok(crate::ContractError::BatchLengthMismatch))
+    );
+}
+
+#[test]
+fn verify_batch_rejects_batches_over_the_limit() {
+    let (env, client, _) = setup();
     let mut proofs = Vec::new(&env);
     let mut inputs = Vec::new(&env);
-    for seed in 1..=4u8 {
-        proofs.push_back(dummy_proof(&env, seed));
-        inputs.push_back(dummy_public_inputs(&env, seed));
+    for _ in 0..=MAX_BATCH_SIZE {
+        proofs.push_back(zero_proof(&env));
+        inputs.push_back(one_input(&env));
     }
 
-    let mut all_single = true;
-    for i in 0..proofs.len() {
-        let p = proofs.get(i).unwrap();
-        let x = inputs.get(i).unwrap();
-        all_single &= client.verify(&p, &x);
-    }
-    assert_eq!(client.verify_batch(&proofs, &inputs), all_single);
+    assert_eq!(
+        client.try_verify_batch(&proofs, &inputs),
+        Err(Ok(crate::ContractError::BatchTooLarge))
+    );
 }
 
 #[test]
-fn test_verify_batch_rejects_length_mismatch() {
-    let (env, client, _admin) = setup();
-    let mut proofs = Vec::new(&env);
-    proofs.push_back(dummy_proof(&env, 1));
-    let inputs: Vec<BytesN<32>> = Vec::new(&env);
-    let result = client.try_verify_batch(&proofs, &inputs);
-    assert!(result.is_err());
-}
-
-#[test]
-fn test_verify_batch_rejects_oversized_batch() {
-    let (env, client, _admin) = setup();
+fn verify_batch_rejects_malformed_proofs_with_typed_error() {
+    let (env, client, admin) = setup();
     let mut proofs = Vec::new(&env);
     let mut inputs = Vec::new(&env);
-    for seed in 0..(MAX_BATCH_SIZE + 1) as u8 {
-        proofs.push_back(dummy_proof(&env, seed));
-        inputs.push_back(dummy_public_inputs(&env, seed));
-    }
-    let result = client.try_verify_batch(&proofs, &inputs);
-    assert!(result.is_err());
-}
+    proofs.push_back(zero_proof(&env));
+    inputs.push_back(one_input(&env));
 
-#[test]
-fn test_verify_batch_accepts_max_batch_size() {
-    let (env, client, _admin) = setup();
-    let mut proofs = Vec::new(&env);
-    let mut inputs = Vec::new(&env);
-    for seed in 0..MAX_BATCH_SIZE as u8 {
-        proofs.push_back(dummy_proof(&env, seed));
-        inputs.push_back(dummy_public_inputs(&env, seed));
-    }
-    let result = client.try_verify_batch(&proofs, &inputs);
-    assert!(result.is_ok());
+    let zero = BytesN::from_array(&env, &[0; 32]);
+    let point = crate::G1Point {
+        x: zero.clone(),
+        y: zero.clone(),
+    };
+    let g2 = crate::G2Point {
+        x: (zero.clone(), zero.clone()),
+        y: (zero.clone(), zero.clone()),
+    };
+    client.set_verification_key(
+        &admin,
+        &crate::VerificationKey {
+            alpha_g1: point.clone(),
+            beta_g2: g2.clone(),
+            gamma_g2: g2.clone(),
+            delta_g2: g2,
+            ic: Vec::from_array(&env, [point]),
+        },
+    );
+
+    assert_eq!(
+        client.try_verify_batch(&proofs, &inputs),
+        Err(Ok(crate::ContractError::DegenerateProof))
+    );
 }
