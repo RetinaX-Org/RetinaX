@@ -2,6 +2,8 @@
 
 ### Features
 
+* **zk_verifier:** add bounded `verify_batch` for sequential Groth16 proof verification, with typed batch-shape errors and unit coverage ([#470](https://github.com/RetinaX-Org/RetinaX/issues/470)).
+
 * **tooling:** add a partial `scripts/retinax` operator CLI for deploy status, pause/resume, access-control role assignment, and audit export; document it in the access-control runbook ([#643](https://github.com/RetinaX-Org/RetinaX/issues/643)).
 * **sdk:** add a partial Python package at `sdk/python/` (`retinax-sdk`, `RetinaXSDK`) covering register/add-record/grant/revoke/read flows ([#642](https://github.com/RetinaX-Org/RetinaX/issues/642)).
 * **sdk:** add a partial TypeScript package at `sdk/js/` (`@retinax/sdk`) covering register/add-record/grant/revoke/read flows ([#641](https://github.com/RetinaX-Org/RetinaX/issues/641)).

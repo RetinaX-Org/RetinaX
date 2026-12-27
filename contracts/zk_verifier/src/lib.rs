@@ -46,6 +46,9 @@ pub use crate::verifier::{
 };
 pub use crate::vk::{G1Point, G2Point, VerificationKey};
 
+#[cfg(test)]
+mod test;
+
 use common::whitelist;
 use soroban_sdk::{
     contract, contracterror, contracttype, symbol_short, Address, BytesN, Env, String, Symbol, Vec,
@@ -132,6 +135,12 @@ pub enum ContractError {
     ProofRequiredForAuthLevel = 14,
     /// The requested proof system identifier is invalid, unsupported, or unrecognized.
     InvalidProofSystem = 15,
+    /// A batch must contain at least one proof.
+    EmptyBatch = 16,
+    /// The batch exceeds the bounded verification limit.
+    BatchTooLarge = 17,
+    /// The number of public-input vectors does not match the number of proofs.
+    BatchLengthMismatch = 18,
 }
 
 /// Maps low-level proof structural validation errors into contract-level [`ContractError`] variants.
@@ -646,6 +655,60 @@ impl ZkVerifierContract {
         env.storage().persistent().set(&key, &state);
 
         Ok(())
+    }
+
+    /// Verifies a bounded batch of Groth16 proofs against the configured key.
+    ///
+    /// Each proof is paired with the public-input vector at the same index. The
+    /// implementation deliberately uses the verifier's sequential batch path:
+    /// it shares envelope, key, and dispatch work while preserving the exact
+    /// soundness properties of individual verification. A random-linear-
+    /// combination pairing check is not used because the Soroban host API does
+    /// not expose the primitives needed to safely combine these equations.
+    ///
+    /// This is a cryptographic primitive, not an access request operation. It
+    /// does not authenticate users, consume nonces, update rate limits, or write
+    /// audit records. Callers that need those policies should submit individual
+    /// [`AccessRequest`]s through [`Self::verify_access`].
+    ///
+    /// The call is bounded by [`MAX_BATCH_SIZE`] to keep worst-case host work
+    /// predictable. Verification stops at the first invalid proof and returns
+    /// `Ok(false)`; malformed proof components return the corresponding typed
+    /// validation error.
+    pub fn verify_batch(
+        env: Env,
+        proofs: Vec<Proof>,
+        batched_public_inputs: Vec<Vec<BytesN<32>>>,
+    ) -> Result<bool, ContractError> {
+        if proofs.is_empty() {
+            return Err(ContractError::EmptyBatch);
+        }
+        if proofs.len() > MAX_BATCH_SIZE {
+            return Err(ContractError::BatchTooLarge);
+        }
+        if proofs.len() != batched_public_inputs.len() {
+            return Err(ContractError::BatchLengthMismatch);
+        }
+
+        let vk = Self::get_verification_key(env.clone()).ok_or(ContractError::InvalidConfig)?;
+        let mut index = 0;
+        while index < proofs.len() {
+            let proof = proofs
+                .get(index)
+                .ok_or(ContractError::BatchLengthMismatch)?;
+            let public_inputs = batched_public_inputs
+                .get(index)
+                .ok_or(ContractError::BatchLengthMismatch)?;
+
+            Bn254Verifier::validate_proof_components(&proof, &public_inputs)
+                .map_err(map_proof_validation_error)?;
+            if !Bn254Verifier::verify_proof(&env, &vk, &proof, &public_inputs) {
+                return Ok(false);
+            }
+            index += 1;
+        }
+
+        Ok(true)
     }
 
     /// Verifies a Zero-Knowledge access proof for a protected vision care resource.

@@ -164,14 +164,7 @@ pub struct Proof {
 #[contracttype]
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 #[repr(u32)]
-/// # Proof-system lifecycle state (#625)
-#[contracttype]
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum ProofSystemState {
-    Active,
-    Deprecated,
-    Disabled,
-}
+pub enum ProofSystemId {
     /// BN254 Groth16 zk-SNARK (vulnerable to Shor's algorithm on quantum computers).
     Groth16Bn254 = 1,
     /// BN254 PLONK universal SNARK (discrete log / pairing based, quantum vulnerable).
@@ -180,6 +173,15 @@ pub enum ProofSystemState {
     StarkFri = 3,
     /// Post-quantum lattice-based zero-knowledge argument (quantum resistant under Learning With Errors).
     LatticeZk = 4,
+}
+
+/// Proof-system lifecycle state (#625).
+#[contracttype]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ProofSystemState {
+    Active,
+    Deprecated,
+    Disabled,
 }
 
 impl ProofSystemId {
